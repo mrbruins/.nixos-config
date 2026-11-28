@@ -10,8 +10,17 @@ _:
     # Bridged traffic of the Home Assistant VM. Docker sets the FORWARD policy
     # to DROP, which can also catch it.
     firewall = {
-      extraCommands = "iptables -I FORWARD -i br0 -o br0 -j ACCEPT";
-      extraStopCommands = "iptables -D FORWARD -i br0 -o br0 -j ACCEPT 2>/dev/null || true";
+      # The tailnet's way into the LAN and out to the internet (see services.tailscale below).
+      extraCommands = ''
+        iptables -I FORWARD -i br0 -o br0 -j ACCEPT
+        iptables -I FORWARD -i tailscale0 -o br0 -j ACCEPT
+        iptables -I FORWARD -i br0 -o tailscale0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+      '';
+      extraStopCommands = ''
+        iptables -D FORWARD -i br0 -o br0 -j ACCEPT 2>/dev/null || true
+        iptables -D FORWARD -i tailscale0 -o br0 -j ACCEPT 2>/dev/null || true
+        iptables -D FORWARD -i br0 -o tailscale0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT 2>/dev/null || true
+      '';
 
       # Containers on Traefik's own network (cloudflared, for one) reach it at
       # 192.168.2.20 through docker-proxy, which this firewall sees as input
@@ -21,6 +30,17 @@ _:
         443
       ];
     };
+  };
+
+  # The NAS routes the home LAN for the tailnet and offers itself as an exit
+  # node, replacing the ts-truenas container. The tailnet policy auto-approves
+  # both for tag:server (homelab-agent-platform, policy/tailnet.hujson).
+  services.tailscale = {
+    useRoutingFeatures = "server";
+    extraSetFlags = [
+      "--advertise-routes=192.168.2.0/24"
+      "--advertise-exit-node"
+    ];
   };
 
   # AdGuard binds port 53 on every address.
