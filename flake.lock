@@ -137,11 +137,11 @@
     "devvmhq-tap": {
       "flake": false,
       "locked": {
-        "lastModified": 1794591658,
-        "narHash": "sha256-ms4aIiwlDnSAS8bdDdzBftxGthX06cLVt30Zz9zee5w=",
+        "lastModified": 1795229626,
+        "narHash": "sha256-/kRPUC4kr3OlFU6dlRFjyAYtZaHb8hrZXAUc4BnqTjk=",
         "owner": "devvmhq",
         "repo": "homebrew-tap",
-        "rev": "4f256ce6870925e9d29f79942c7eb96bd138cbf2",
+        "rev": "e1825912cb6907846db62c5711926e55b24fd81c",
         "type": "github"
       },
       "original": {
