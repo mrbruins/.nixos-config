@@ -1,12 +1,12 @@
 # nixos-config
 
-A Nix flake managing **macOS** (nix-darwin) and **NixOS** system configuration for `michielbruins`. The Macs track `nixos-unstable`; the NixOS agent host tracks the stable `nixos-26.05` channel (see [Nixpkgs channels](#nixpkgs-channels)). The NAS still runs TrueNAS SCALE.
+A Nix flake managing **macOS** (nix-darwin) and **NixOS** system configuration for `michielbruins`. The Macs track `nixos-unstable`; the NixOS agent host tracks the stable `nixos-26.05` channel (see [Nixpkgs channels](#nixpkgs-channels)). The NAS runs NixOS since 26 November 2026.
 
 | Host | Output | Platform | Status |
 |---|---|---|---|
 | MacBook Pro (M3 Max) | `darwinConfigurations.MacBook-Pro-Michiel` | aarch64-darwin | In use |
-| Mac Studio (M1 Max, future inference) | `darwinConfigurations.Mac-Studio` | aarch64-darwin | Not yet deployed |
-| NAS | `nixosConfigurations.nas` | x86_64-linux | Not yet deployed; see [the cutover](docs/nas-cutover.md) |
+| Mac Studio (M1 Max, future inference) | `darwinConfigurations.Mac-Studio` | aarch64-darwin | In use; interim remote agents |
+| NAS | `nixosConfigurations.nas` | x86_64-linux | In use since 26 November 2026 ([cutover](docs/nas-cutover.md)); interim remote agents |
 | Agent host (VM) | `nixosConfigurations.agent-host` | x86_64-linux | Not yet deployed; hardware and disk layout are placeholders |
 
 ## Features
@@ -185,6 +185,23 @@ The NixOS hosts run [comin](https://github.com/nlewo/comin), which builds `main`
 | Agent host | As soon as it is built |
 
 `comin status` shows what is running and waiting.
+
+### Remote agents (interim)
+
+T3 Code and Claude Code run on the Mac Studio and the NAS, so agent sessions survive the MacBook losing its
+connection. This is an interim step, decided on 2 December 2026, until the agent-host VM and devvm cells exist:
+agents there run as `michielbruins` without a sandbox, and on the NAS that account is in `wheel` and `docker`.
+Nix provides Node and Claude Code (`profiles/remote-agent.nix` on NixOS, `hosts/darwin/Mac-Studio.nix`); T3
+installs and updates itself. Once per machine, over SSH, after the change is deployed:
+
+```bash
+claude                        # sign in to Claude with the subscription (opens a URL to finish in a browser)
+npx t3@latest up --headless   # install the T3 service, sign in with the URL and code it prints
+```
+
+Then on the MacBook, link it so agents there can work on it: `t3 environment link`, or Settings → Sharing &
+access in T3 Code. Revoke a machine there, and stop its service with `systemctl --user stop t3code` (NAS) or
+`launchctl` (Mac Studio).
 
 ### Updates
 

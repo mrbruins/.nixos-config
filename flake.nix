@@ -173,6 +173,11 @@
       mkNixosSystem =
         modules:
         nixpkgs-stable.lib.nixosSystem {
+          # Packages that must be newer than the stable channel (profiles/remote-agent.nix).
+          specialArgs.pkgs-unstable = import nixpkgs {
+            system = "x86_64-linux";
+            config.allowUnfreePredicate = pkg: pkg.pname or "" == "claude-code";
+          };
           modules = [
             comin.nixosModules.comin
             home-manager-stable.nixosModules.home-manager
