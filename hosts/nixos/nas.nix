@@ -9,6 +9,7 @@ in
 {
   imports = [
     ../../profiles/server
+    ../../profiles/remote-agent.nix
     ./nas/alerts.nix
     ./nas/disko.nix
     ./nas/docker.nix

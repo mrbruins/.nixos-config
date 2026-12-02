@@ -27,7 +27,13 @@ in
     sleep.computer = "never";
   };
 
-  environment.systemPackages = [ pkgs.ollama ];
+  # Claude Code and Node for T3 Code, which `npx t3@latest up` installs as a
+  # launchd agent (interim remote agents; see the README).
+  environment.systemPackages = [
+    pkgs.ollama
+    pkgs.claude-code
+    pkgs.nodejs_24
+  ];
 
   programs._1password.enable = true;
 
