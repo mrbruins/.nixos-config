@@ -15,11 +15,16 @@ _:
         iptables -I FORWARD -i br0 -o br0 -j ACCEPT
         iptables -I FORWARD -i tailscale0 -o br0 -j ACCEPT
         iptables -I FORWARD -i br0 -o tailscale0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+        # The ACCEPT above comes before Tailscale's ts-forward chain, which marks
+        # tailnet traffic for its own masquerade. Without this, LAN hosts see a
+        # 100.x source and reply through the router, so only the NAS answers.
+        iptables -t nat -A POSTROUTING -s 100.64.0.0/10 -o br0 -j MASQUERADE
       '';
       extraStopCommands = ''
         iptables -D FORWARD -i br0 -o br0 -j ACCEPT 2>/dev/null || true
         iptables -D FORWARD -i tailscale0 -o br0 -j ACCEPT 2>/dev/null || true
         iptables -D FORWARD -i br0 -o tailscale0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT 2>/dev/null || true
+        iptables -t nat -D POSTROUTING -s 100.64.0.0/10 -o br0 -j MASQUERADE 2>/dev/null || true
       '';
 
       # Containers on Traefik's own network (cloudflared, for one) reach it at
