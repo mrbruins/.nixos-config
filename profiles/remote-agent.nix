@@ -20,6 +20,9 @@ in
     pkgs-unstable.claude-code
   ];
 
+  # T3's Linux release is a generic dynamically linked binary.
+  programs.nix-ld.enable = true;
+
   # The T3 service is a systemd user unit; lingering starts it at boot.
   users.users.${user}.linger = true;
 }
