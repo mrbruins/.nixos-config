@@ -6,8 +6,8 @@ Cut over on 26 November 2026: steps 2 to 6 are done, and the NAS runs NixOS from
 
 Still open:
 
-- **Mail alerts** (steps 1 and 7): Cloudflare is set up (step 1); `/etc/nas/mail` is not written yet. Until
-  then a failing disk, pool or deployment alerts no one.
+- **Mail alerts** (steps 1 and 7): set up on 28 November 2026. `/etc/nas/mail` is written from 1Password
+  (`Cloudflare - nas-alerts`), and Cloudflare accepted the test alert.
 - **Not checked by an agent:** the four shares from a Mac, and the Passport scrub after step 3.
 - **Keep for now:** the Passport, the Elements and the TrueNAS USB drive with the configuration file. They are
   the way back until the NAS has run for a while and backups run from it.
