@@ -27,8 +27,7 @@ in
     sleep.computer = "never";
   };
 
-  # Claude Code and Node for T3 Code, which `npx t3@latest up` installs as a
-  # launchd agent (interim remote agents; see the README).
+  # Claude Code and Node for T3 Code (interim remote agents; see the README).
   environment.systemPackages = [
     pkgs.ollama
     pkgs.claude-code
@@ -81,6 +80,55 @@ in
       };
       StandardOutPath = "/Users/${user}/Library/Logs/ollama.log";
       StandardErrorPath = "/Users/${user}/Library/Logs/ollama.log";
+    };
+  };
+
+  # T3 Code as a system daemon running as the user, so it starts once FileVault
+  # is unlocked, without a desktop login. `t3 up` installs a launchd *agent*,
+  # which waits for a GUI login: remove it with `t3 service uninstall`.
+  # `t3 update` still downloads new versions; this wrapper runs the active one,
+  # so restart the daemon after an update (see the README).
+  # Claude Code keeps its sign-in in the login keychain, which stays locked
+  # without a desktop login; a token from `claude setup-token` in
+  # ~/.config/t3/claude-oauth-token (mode 600) is used instead when present.
+  launchd.daemons.t3code = {
+    script = ''
+      set -eu
+      home=/Users/${user}
+      v=$(${pkgs.jq}/bin/jq -r .activeVersion "$home/.t3/runtime/service-state.json")
+      token="$home/.config/t3/claude-oauth-token"
+      if [ -r "$token" ]; then
+        CLAUDE_CODE_OAUTH_TOKEN=$(cat "$token")
+        export CLAUDE_CODE_OAUTH_TOKEN
+      fi
+      exec "$home/.t3/runtime/versions/$v/t3" __service-launcher
+    '';
+    serviceConfig = {
+      UserName = user;
+      GroupName = "staff";
+      KeepAlive = true;
+      RunAtLoad = true;
+      ThrottleInterval = 5;
+      ExitTimeOut = 90;
+      ProcessType = "Interactive";
+      WorkingDirectory = "/Users/${user}";
+      EnvironmentVariables = {
+        HOME = "/Users/${user}";
+        USER = user;
+        T3CODE_HOME = "/Users/${user}/.t3";
+        PATH = lib.concatStringsSep ":" [
+          "/etc/profiles/per-user/${user}/bin"
+          "/run/current-system/sw/bin"
+          "/nix/var/nix/profiles/default/bin"
+          "/Users/${user}/.local/bin"
+          "/usr/bin"
+          "/bin"
+          "/usr/sbin"
+          "/sbin"
+        ];
+      };
+      StandardOutPath = "/Users/${user}/.t3/userdata/logs/boot-service.log";
+      StandardErrorPath = "/Users/${user}/.t3/userdata/logs/boot-service.log";
     };
   };
 
