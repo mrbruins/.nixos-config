@@ -212,7 +212,7 @@ deploy, once:
 t3 service uninstall          # remove the launchd agent; the daemon takes over port 3773
 claude setup-token            # a long-lived sign-in; the login keychain is locked without a desktop login
 install -d -m 700 ~/.config/t3
-(umask 077; pbpaste > ~/.config/t3/claude-oauth-token)   # paste the token it printed
+(umask 077; cat > ~/.config/t3/claude-oauth-token)   # paste the token it printed, Enter, then Ctrl-D
 sudo launchctl kickstart -k system/org.nixos.t3code
 ```
 
