@@ -47,10 +47,23 @@ in
         TimeoutStartSec = "10min";
       };
       path = [ config.boot.zfs.package ];
+      # The HBA attaches Lewis's disks moments before this runs, and udev may
+      # not have made their /dev/disk/by-id links yet; importing then fails
+      # with "one or more devices is currently unavailable" (2026-12-03).
+      # Wait until every member is visible, then import. After a minute,
+      # import anyway, so a pool with a dead disk still comes up degraded.
       script = ''
-        if ! zpool list -H ${pool} >/dev/null 2>&1; then
-          zpool import -d /dev/disk/by-id -N -R /mnt ${pool}
+        if zpool list -H ${pool} >/dev/null 2>&1; then
+          exit 0
         fi
+        for _ in $(seq 60); do
+          if zpool import -d /dev/disk/by-id 2>/dev/null \
+            | sed -n '/^ *pool: ${pool}$/,/^ *state:/p' | grep -q 'state: ONLINE$'; then
+            break
+          fi
+          sleep 1
+        done
+        zpool import -d /dev/disk/by-id -N -R /mnt ${pool}
       '';
     }
   );
