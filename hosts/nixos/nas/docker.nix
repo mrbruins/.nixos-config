@@ -58,7 +58,12 @@
       after = [ "zfs-mount.service" ];
       unitConfig = {
         RequiresMountsFor = [ "/mnt/.ix-apps/docker" ];
-        AssertPathIsMountPoint = [ "/mnt/Max/docker/data" ];
+        # Without Lewis, bind mounts of /mnt/Lewis/Media get an empty directory
+        # on the root disk, and Plex and Scryer see an empty library.
+        AssertPathIsMountPoint = [
+          "/mnt/Max/docker/data"
+          "/mnt/Lewis/Media"
+        ];
       };
     };
     sockets.docker.unitConfig.RequiresMountsFor = [ "/mnt/.ix-apps/docker" ];
