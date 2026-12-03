@@ -201,7 +201,25 @@ npx t3@latest up --headless   # install the T3 service, sign in with the URL and
 
 Then on the MacBook, link it so agents there can work on it: `t3 environment link`, or Settings → Sharing &
 access in T3 Code. Revoke a machine there, and stop its service with `systemctl --user stop t3code` (NAS) or
-`launchctl` (Mac Studio).
+`sudo launchctl bootout system/org.nixos.t3code` (Mac Studio).
+
+On the Mac Studio, `t3 up` installs a launchd agent, which starts only after a desktop login. With FileVault on
+and no auto-login, it would not come back from a reboot while nobody is at the machine. Nix runs T3 there as a
+system daemon instead (`launchd.daemons.t3code`), as the user, once FileVault is unlocked. After the first
+deploy, once:
+
+```bash
+t3 service uninstall          # remove the launchd agent; the daemon takes over port 3773
+claude setup-token            # a long-lived sign-in; the login keychain is locked without a desktop login
+install -d -m 700 ~/.config/t3
+(umask 077; pbpaste > ~/.config/t3/claude-oauth-token)   # paste the token it printed
+sudo launchctl kickstart -k system/org.nixos.t3code
+```
+
+After `t3 update`, run that `kickstart` line to switch the daemon to the new version. For a planned restart,
+`sudo fdesetup authrestart` unlocks FileVault once, so the machine boots without anyone typing the password.
+After a power failure it waits at FileVault: from the LAN, or the tailnet through the NAS's subnet route
+(`ssh michielbruins@192.168.2.246`), the account password over SSH unlocks it.
 
 ### Updates
 
