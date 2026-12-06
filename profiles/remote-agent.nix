@@ -2,6 +2,8 @@
 
 let
   user = "michielbruins";
+  op = "${pkgs-unstable._1password-cli}/bin/op";
+  agentGithubToken = import ../modules/shared/agent-github-token.nix { inherit pkgs op; };
 in
 
 # Interim: T3 Code and Claude Code on a NixOS host, so agent sessions keep
@@ -18,6 +20,36 @@ in
     pkgs.git
     # Unstable: Claude Code changes weekly, and the stable channel lags months.
     pkgs-unstable.claude-code
+    pkgs-unstable._1password-cli
+    agentGithubToken
+  ];
+
+  # Git pushes to GitHub with the agent's own token (A2), not the human's.
+  programs.git = {
+    enable = true;
+    config.credential."https://github.com".helper =
+      "!f() { test \"$1\" = get && echo username=x-access-token && echo password=$(${agentGithubToken}/bin/agent-github-token); }; f";
+  };
+
+  # Narrow sudo for the agent (A1): deploy merged changes and test alerts without
+  # the human's password. Arguments are exact, so nothing else is allowed.
+  security.sudo.extraRules = [
+    {
+      users = [ user ];
+      commands =
+        map
+          (command: {
+            inherit command;
+            options = [ "NOPASSWD" ];
+          })
+          [
+            "/run/current-system/sw/bin/comin confirmation accept"
+            "/run/current-system/sw/bin/comin suspend"
+            "/run/current-system/sw/bin/comin resume"
+            "/run/current-system/sw/bin/comin fetch"
+            "/run/current-system/sw/bin/systemctl start nas-alert-monthly.service"
+          ];
+    }
   ];
 
   # T3's Linux release is a generic dynamically linked binary.

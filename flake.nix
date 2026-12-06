@@ -176,7 +176,12 @@
           # Packages that must be newer than the stable channel (profiles/remote-agent.nix).
           specialArgs.pkgs-unstable = import nixpkgs {
             system = "x86_64-linux";
-            config.allowUnfreePredicate = pkg: pkg.pname or "" == "claude-code";
+            config.allowUnfreePredicate =
+              pkg:
+              builtins.elem (pkg.pname or "") [
+                "claude-code"
+                "1password-cli"
+              ];
           };
           modules = [
             comin.nixosModules.comin

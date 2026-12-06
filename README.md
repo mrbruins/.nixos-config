@@ -225,11 +225,21 @@ directory under `~/.t3/runtime/versions` and restart. For a planned restart,
 After a power failure it waits at FileVault: from the LAN, or the tailnet through the NAS's subnet route
 (`ssh michielbruins@192.168.2.246`), the account password over SSH unlocks it.
 
+Agent credentials (interim; the register is `docs/runbooks/interim-agent-access.md` in homelab-agent-platform).
+On both machines, `~/.config/op/service-account-token` (mode 600) holds the token of the 1Password service
+account `agent-interim`, which reads only the vault "Agent - interim". `agent-github-token` prints a
+one-hour token of the GitHub App `mrbruins-agent`, the agent's own identity on GitHub, made from the App's
+private key in that vault. Git uses it for `https://github.com`: on the NAS for every Git process
+(`/etc/gitconfig`), on the Mac Studio only inside T3's agent sessions. For gh: `GH_TOKEN=$(agent-github-token) gh pr create ...`.
+On the NAS the agent may run, without a password, exactly: `sudo comin confirmation accept`, `sudo comin suspend`,
+`sudo comin resume`, `sudo comin fetch` and `sudo systemctl start nas-alert-monthly.service`.
+
 ### Updates
 
 `.github/workflows/update-lock.yml` opens a pull request every Monday that moves each branch-tracking input to
 the newest revision that has been public for seven days. GitHub waits for a person to click *Approve workflows
-to run* on it; then it merges itself once the required checks pass. Run
+to run* on it and approve it (the `main` ruleset needs one approving review, so the agent's GitHub App cannot
+merge its own pull requests); then it merges itself once the required checks pass. Run
 it by hand with `gh workflow run update-lock.yml`. Inputs pinned to a version stay put until a person moves
 them: `determinate` (together with `apps/aarch64-darwin/bootstrap`), `homebrew-brew`, `comin` and `disko`. To skip the
 cooldown for an urgent fix, run `nix flake update <input>` on a branch.
