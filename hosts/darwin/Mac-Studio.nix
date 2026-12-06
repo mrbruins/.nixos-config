@@ -2,6 +2,11 @@
 
 let
   user = "michielbruins";
+  # programs._1password below installs op at /usr/local/bin.
+  agentGithubToken = import ../../modules/shared/agent-github-token.nix {
+    inherit pkgs;
+    op = "/usr/local/bin/op";
+  };
 in
 
 # Mac Studio (M1 Max, 64 GB): serves local inference, behind LiteLLM later.
@@ -32,6 +37,7 @@ in
     pkgs.ollama
     pkgs.claude-code
     pkgs.nodejs_24
+    agentGithubToken
   ];
 
   programs._1password.enable = true;
@@ -117,6 +123,11 @@ in
         HOME = "/Users/${user}";
         USER = user;
         T3CODE_HOME = "/Users/${user}/.t3";
+        # Git in agent sessions pushes to GitHub with the agent's own token
+        # (interim grant A2); the human's own shells keep their SSH key.
+        GIT_CONFIG_COUNT = "1";
+        GIT_CONFIG_KEY_0 = "credential.https://github.com.helper";
+        GIT_CONFIG_VALUE_0 = "!f() { test \"$1\" = get && echo username=x-access-token && echo password=$(${agentGithubToken}/bin/agent-github-token); }; f";
         PATH = lib.concatStringsSep ":" [
           "/etc/profiles/per-user/${user}/bin"
           "/run/current-system/sw/bin"
