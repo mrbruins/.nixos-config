@@ -1,7 +1,8 @@
 # Weekly pull request with flake inputs that are at least seven days old
 # (docs/adr/0003-seven-day-cooldown.md). GitHub holds the checks of a pull
-# request opened by a workflow until a person approves them; after that it
-# merges itself. Nothing is activated.
+# request opened by a workflow until a person approves them, and the main
+# ruleset needs one approving review; after that it merges itself. Nothing is
+# activated.
 name: Update flake inputs
 
 on:
@@ -52,7 +53,7 @@ jobs:
           git push --force origin "$BRANCH"
           {
             echo "Inputs that have been public for at least seven days. Lock file only."
-            echo "Click **Approve workflows to run**; it merges itself when the checks pass."
+            echo "Click **Approve workflows to run** and approve the pull request; it merges itself when the checks pass."
             echo
             echo '```'
             cat "$RUNNER_TEMP/summary"

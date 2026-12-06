@@ -238,7 +238,8 @@ On the NAS the agent may run, without a password, exactly: `sudo comin confirmat
 
 `.github/workflows/update-lock.yml` opens a pull request every Monday that moves each branch-tracking input to
 the newest revision that has been public for seven days. GitHub waits for a person to click *Approve workflows
-to run* on it; then it merges itself once the required checks pass. Run
+to run* on it and approve it (the `main` ruleset needs one approving review, so the agent's GitHub App cannot
+merge its own pull requests); then it merges itself once the required checks pass. Run
 it by hand with `gh workflow run update-lock.yml`. Inputs pinned to a version stay put until a person moves
 them: `determinate` (together with `apps/aarch64-darwin/bootstrap`), `homebrew-brew`, `comin` and `disko`. To skip the
 cooldown for an urgent fix, run `nix flake update <input>` on a branch.
