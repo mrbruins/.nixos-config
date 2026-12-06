@@ -227,9 +227,10 @@ After a power failure it waits at FileVault: from the LAN, or the tailnet throug
 
 Agent credentials (interim; the register is `docs/runbooks/interim-agent-access.md` in homelab-agent-platform).
 On both machines, `~/.config/op/service-account-token` (mode 600) holds the token of the 1Password service
-account `agent-interim`, which reads only the vault "Agent - interim". `agent-github-token` prints the agent's
-GitHub token from it. Git uses that for `https://github.com`: on the NAS for every Git process (`/etc/gitconfig`),
-on the Mac Studio only inside T3's agent sessions. For gh: `GH_TOKEN=$(agent-github-token) gh pr create ...`.
+account `agent-interim`, which reads only the vault "Agent - interim". `agent-github-token` prints a
+one-hour token of the GitHub App `mrbruins-agent`, the agent's own identity on GitHub, made from the App's
+private key in that vault. Git uses it for `https://github.com`: on the NAS for every Git process
+(`/etc/gitconfig`), on the Mac Studio only inside T3's agent sessions. For gh: `GH_TOKEN=$(agent-github-token) gh pr create ...`.
 On the NAS the agent may run, without a password, exactly: `sudo comin confirmation accept`, `sudo comin suspend`,
 `sudo comin resume`, `sudo comin fetch` and `sudo systemctl start nas-alert-monthly.service`.
 
