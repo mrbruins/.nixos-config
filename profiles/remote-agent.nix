@@ -25,4 +25,10 @@ in
 
   # The T3 service is a systemd user unit; lingering starts it at boot.
   users.users.${user}.linger = true;
+
+  # `t3 pair --tailscale` publishes T3 on the tailnet with Tailscale Serve
+  # (https://<host>.<tailnet>.ts.net, tailnet only), which tailscaled allows
+  # only for root or its operator. The account is already effectively root
+  # (docker), so this adds no real privilege.
+  services.tailscale.extraSetFlags = [ "--operator=${user}" ];
 }
