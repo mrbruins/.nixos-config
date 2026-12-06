@@ -216,7 +216,11 @@ install -d -m 700 ~/.config/t3
 sudo launchctl kickstart -k system/org.nixos.t3code
 ```
 
-After `t3 update`, run that `kickstart` line to switch the daemon to the new version. For a planned restart,
+Both machines follow T3's nightly channel (since 6 December 2026); `t3 update` keeps to the channel of the
+version it runs. On the NAS, `t3 update --yes` also restarts the service. On the Mac Studio it only downloads:
+the daemon runs the most recently installed version from its next start, so restart it, without `sudo`:
+`pkill -f '__service-launcher'` (launchd starts it again). To go back a version, `touch` that version's
+directory under `~/.t3/runtime/versions` and restart. For a planned restart,
 `sudo fdesetup authrestart` unlocks FileVault once, so the machine boots without anyone typing the password.
 After a power failure it waits at FileVault: from the LAN, or the tailnet through the NAS's subnet route
 (`ssh michielbruins@192.168.2.246`), the account password over SSH unlocks it.
