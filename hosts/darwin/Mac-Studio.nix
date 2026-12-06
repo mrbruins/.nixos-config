@@ -86,8 +86,9 @@ in
   # T3 Code as a system daemon running as the user, so it starts once FileVault
   # is unlocked, without a desktop login. `t3 up` installs a launchd *agent*,
   # which waits for a GUI login: remove it with `t3 service uninstall`.
-  # `t3 update` still downloads new versions; this wrapper runs the active one,
-  # so restart the daemon after an update (see the README).
+  # `t3 update` still downloads new versions, but only marks one active for a
+  # service it installed itself. This wrapper runs the most recently installed
+  # version instead, so restart the daemon after an update (see the README).
   # Claude Code keeps its sign-in in the login keychain, which stays locked
   # without a desktop login; a token from `claude setup-token` in
   # ~/.config/t3/claude-oauth-token (mode 600) is used instead when present.
@@ -95,7 +96,7 @@ in
     script = ''
       set -eu
       home=/Users/${user}
-      v=$(${pkgs.jq}/bin/jq -r .activeVersion "$home/.t3/runtime/service-state.json")
+      v=$(/bin/ls -t "$home/.t3/runtime/versions" | /usr/bin/head -n 1)
       token="$home/.config/t3/claude-oauth-token"
       if [ -r "$token" ]; then
         CLAUDE_CODE_OAUTH_TOKEN=$(cat "$token")
