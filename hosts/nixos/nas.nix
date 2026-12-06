@@ -10,6 +10,7 @@ in
   imports = [
     ../../profiles/server
     ../../profiles/remote-agent.nix
+    ./nas/agent-host-vm.nix
     ./nas/alerts.nix
     ./nas/disko.nix
     ./nas/docker.nix
