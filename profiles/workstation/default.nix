@@ -15,8 +15,10 @@
 
   # Exempt tools that `rig update` installs from npm at their latest release
   # (docs/adr/0003-seven-day-cooldown.md). cf is Cloudflare's CLI; nixpkgs'
-  # cloudflare-cli is a different tool.
+  # cloudflare-cli is a different tool. claude-agent-acp is Claude Code's Agent
+  # Client Protocol adapter for editors; nixpkgs' copy trails by weeks.
   home.file.".config/rig/npm-tools".text = ''
     cf
+    @agentclientprotocol/claude-agent-acp
   '';
 }
