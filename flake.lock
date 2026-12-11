@@ -501,6 +501,23 @@
         "type": "github"
       }
     },
+    "omlx-tap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796351018,
+        "narHash": "sha256-OTAwMqjJSBJqVdH3WJKCzwwWtR4ZW9las10bwAJ+Lf0=",
+        "owner": "jundot",
+        "repo": "omlx",
+        "rev": "4acaf21817382d7956dc38de81693b6e9877ce1b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jundot",
+        "repo": "omlx",
+        "rev": "4acaf21817382d7956dc38de81693b6e9877ce1b",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "cctm-tap": "cctm-tap",
@@ -516,7 +533,8 @@
         "nix-homebrew": "nix-homebrew",
         "nix-plist-manager": "nix-plist-manager",
         "nixpkgs": "nixpkgs_5",
-        "nixpkgs-stable": "nixpkgs-stable"
+        "nixpkgs-stable": "nixpkgs-stable",
+        "omlx-tap": "omlx-tap"
       }
     },
     "treefmt-nix": {

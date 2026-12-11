@@ -79,8 +79,8 @@ flowchart TD
 
 `modules/darwin/base.nix` holds the settings every Mac shares (Determinate-managed Nix, primary user, state
 version, shared modules). Laptop and GUI settings stay in the MacBook profile. The Mac Studio leaves
-out Homebrew, casks, Mac App Store apps, dock and input settings. It adds key-only Remote Login, Tailscale,
-1Password and a loopback-only Ollama, never sleeps, and restarts after a power failure. It does not touch SIP,
+out casks, Mac App Store apps, dock and input settings, and has Homebrew only for oMLX. It adds key-only Remote
+Login, Tailscale, 1Password and oMLX for LiteLLM on the NAS, never sleeps, and restarts after a power failure. It does not touch SIP,
 Gatekeeper, FileVault or Screen Sharing. NixOS hosts do not import `modules/shared`.
 
 ### Flake outputs
@@ -158,7 +158,8 @@ Nothing here needs a secret, an SSH key or a checkout.
    you can still reach the keyboard.
 
 On the Studio, Screen Sharing and login items are not managed, because going headless is deferred. After a power
-failure it starts by itself, then waits at FileVault for step 7's password. Ollama runs as a system service on `127.0.0.1:11434`, with no models.
+failure it starts by itself, then waits at FileVault for step 7's password. oMLX waits for its API key; see
+[Local inference](#local-inference-mac-studio).
 
 ## CI
 
@@ -234,6 +235,33 @@ private key in that vault. Git uses it for `https://github.com`: on the NAS for 
 On the NAS the agent may run, without a password, exactly: `sudo comin confirmation accept`, `sudo comin suspend`,
 `sudo comin resume`, `sudo comin fetch` and `sudo systemctl start nas-alert-monthly.service`.
 
+### Local inference (Mac Studio)
+
+The Mac Studio serves local models to LiteLLM on the NAS with [oMLX](https://github.com/jundot/omlx)
+(docs/adr/0004-omlx-on-the-mac-studio.md). Homebrew installs it from the `omlx-tap` input, and the launchd
+daemon `org.nixos.omlx` runs it on port 8000. The pf anchor `com.apple/omlx` admits only the NAS
+(`192.168.2.20`) and loopback to that port. oMLX serves every model in `~/.omlx/models`, and keeps reusable prompt
+prefixes in `~/.omlx/cache`, up to 100 GB. Logs go to `~/Library/Logs/omlx.log`.
+
+Once per machine, after the change is deployed:
+
+1. Make an API key for oMLX, for example with `openssl rand -hex 32`, and save it in 1Password.
+2. On the Studio, put the key in `~/.config/omlx/api-key`, then restart the daemon:
+   `(umask 077; mkdir -p ~/.config/omlx; pbpaste > ~/.config/omlx/api-key)`, then
+   `sudo launchctl kickstart -k system/org.nixos.omlx`.
+3. Add a model, for example
+   `uvx --from huggingface_hub hf download mlx-community/Qwen4-35B-A3B-4bit --local-dir ~/.omlx/models/Qwen4-35B-A3B-4bit`.
+4. In LiteLLM, add the model as an OpenAI-compatible model `openai/<directory name>`. Its API base is
+   `http://<Studio LAN address>:8000/v1` and its API key is the oMLX key. The NAS cannot open connections to the
+   Studio over the tailnet, so use the LAN address, and give the Studio a DHCP reservation.
+
+`curl -H "Authorization: Bearer $(cat ~/.config/omlx/api-key)" http://127.0.0.1:8000/v1/models` on the Studio
+lists what oMLX serves. The admin dashboard is at `http://127.0.0.1:8000/admin`, and uses the same key.
+
+To upgrade oMLX, move `omlx-tap` in `flake.nix` to the commit that bumps the formula (`formula: bump to …`).
+After the merge, `rig update` runs `brew upgrade`. pip installs the newest dependencies then, so check that
+oMLX answers afterwards.
+
 ### Updates
 
 `.github/workflows/update-lock.yml` opens a pull request every Monday that moves each branch-tracking input to
@@ -241,7 +269,8 @@ the newest revision that has been public for seven days. GitHub waits for a pers
 to run* on it and approve it (the `main` ruleset needs one approving review, so the agent's GitHub App cannot
 merge its own pull requests); then it merges itself once the required checks pass. Run
 it by hand with `gh workflow run update-lock.yml`. Inputs pinned to a version stay put until a person moves
-them: `determinate` (together with `apps/aarch64-darwin/bootstrap`), `homebrew-brew`, `comin` and `disko`. To skip the
+them: `determinate` (together with `apps/aarch64-darwin/bootstrap`), `homebrew-brew`, `comin`, `disko` and
+`omlx-tap` (see [Local inference](#local-inference-mac-studio)). To skip the
 cooldown for an urgent fix, run `nix flake update <input>` on a branch.
 
 Actions are pinned to full commit SHAs. This repository is public, so standard hosted runners (including
