@@ -13,8 +13,8 @@ set -euo pipefail
 
 COOLDOWN_DAYS="${COOLDOWN_DAYS:-7}"
 DRY_RUN="${DRY_RUN:-}"
-# Inputs whose `ref` is a tag, not a branch.
-PINNED=" comin disko homebrew-brew "
+# Inputs whose `ref` is a tag or a commit, not a branch. omlx-tap: see flake.nix.
+PINNED=" comin disko homebrew-brew omlx-tap "
 
 cutoff="$(date -u -d "$COOLDOWN_DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)"
 echo "Newest revisions public since before $cutoff"

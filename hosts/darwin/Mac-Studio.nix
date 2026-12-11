@@ -1,18 +1,38 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   user = "michielbruins";
+  home = "/Users/${user}";
   # programs._1password below installs op at /usr/local/bin.
   agentGithubToken = import ../../modules/shared/agent-github-token.nix {
     inherit pkgs;
     op = "/usr/local/bin/op";
   };
+
+  omlxPort = toString 8000;
+  # LiteLLM runs on the NAS (hosts/nixos/nas/networking.nix). Its containers
+  # reach the Studio over the LAN from this address, through Docker's
+  # masquerade; the tailnet ACL does not let the NAS open connections here.
+  nasAddress = "192.168.2.20";
+  # Port 8000 admits only the NAS and loopback. Loaded into a child of Apple's
+  # com.apple anchor, which /etc/pf.conf already evaluates, so the system
+  # ruleset stays as it is.
+  omlxFirewall = pkgs.writeText "omlx.pf" ''
+    pass in quick on lo0 proto tcp from any to any port ${omlxPort}
+    pass in quick inet proto tcp from ${nasAddress} to any port ${omlxPort}
+    block drop in quick proto tcp from any to any port ${omlxPort}
+  '';
 in
 
-# Mac Studio (M1 Max, 64 GB): serves local inference, behind LiteLLM later.
+# Mac Studio (M1 Max, 64 GB): serves local inference to LiteLLM on the NAS.
 #
 # Deliberately minimal. Not included here, compared with the MacBook:
-# - Homebrew / nix-homebrew, casks and Mac App Store apps.
+# - Casks and Mac App Store apps. Homebrew is there only for oMLX.
 # - Dock, trackpad, keyboard and Touch ID settings.
 # - The workstation profile.
 #
@@ -25,7 +45,7 @@ in
 
   networking.hostName = "Mac-Studio";
 
-  # A sleeping Mac serves nothing: no SSH or Ollama. The displays may
+  # A sleeping Mac serves nothing: no SSH or oMLX. The displays may
   # still sleep. After a power failure it starts, but waits at FileVault.
   power = {
     restartAfterPowerFailure = true;
@@ -34,7 +54,6 @@ in
 
   # Claude Code and Node for T3 Code (interim remote agents; see the README).
   environment.systemPackages = [
-    pkgs.ollama
     pkgs.claude-code
     pkgs.nodejs_24
     agentGithubToken
@@ -72,20 +91,75 @@ in
     tailscale.enable = true;
   };
 
-  # Loopback only: LiteLLM access needs a firewall rule that admits only the
-  # NAS, which is not designed yet. No models are declared.
-  launchd.daemons.ollama = {
-    command = "${pkgs.ollama}/bin/ollama serve";
+  # oMLX, which nixpkgs does not package. Its formula resolves its Python
+  # dependencies with pip when it installs, so they skip the seven-day cooldown.
+  # Without full Xcode it builds without the native custom kernels. Activation
+  # installs it, which takes a while: some Rust wheels are built from source.
+  homebrew = {
+    enable = true;
+    taps = builtins.attrNames config.nix-homebrew.taps;
+    brews = [ "jundot/omlx/omlx" ];
+    onActivation = {
+      autoUpdate = false;
+      upgrade = false;
+      cleanup = "none";
+    };
+  };
+
+  # oMLX serves the models in ~/.omlx/models (OpenAI and Anthropic APIs) on
+  # port 8000, for LiteLLM on the NAS. It runs as a system daemon, not through
+  # `brew services`, which installs a launchd agent that waits for a GUI login.
+  # It refuses a non-loopback address without an API key: the human puts that
+  # key in ~/.config/omlx/api-key (mode 600) from 1Password; see the README.
+  launchd.daemons.omlx = {
+    script = ''
+      set -eu
+      key="${home}/.config/omlx/api-key"
+      if [ ! -r "$key" ]; then
+        echo "omlx: $key is missing; see the README" >&2
+        # launchd starts it again; do not spin.
+        sleep 60
+        exit 1
+      fi
+      OMLX_API_KEY=$(cat "$key")
+      export OMLX_API_KEY
+      exec /opt/homebrew/bin/omlx serve \
+        --host 0.0.0.0 --port ${omlxPort} \
+        --model-dir "${home}/.omlx/models" \
+        --paged-ssd-cache-dir "${home}/.omlx/cache" \
+        --paged-ssd-cache-max-size 100GB
+    '';
     serviceConfig = {
       UserName = user;
+      GroupName = "staff";
       KeepAlive = true;
       RunAtLoad = true;
+      # Background jobs get throttled CPU, which slows decoding (oMLX#5936).
+      ProcessType = "Interactive";
+      WorkingDirectory = home;
       EnvironmentVariables = {
-        HOME = "/Users/${user}";
-        OLLAMA_HOST = "127.0.0.1:11434";
+        HOME = home;
+        USER = user;
+        # Lets the dashboard's restart button exit and leave the restart to launchd.
+        OMLX_SUPERVISED = "launchd";
+        PATH = "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
       };
-      StandardOutPath = "/Users/${user}/Library/Logs/ollama.log";
-      StandardErrorPath = "/Users/${user}/Library/Logs/ollama.log";
+      StandardOutPath = "${home}/Library/Logs/omlx.log";
+      StandardErrorPath = "${home}/Library/Logs/omlx.log";
+    };
+  };
+
+  # Loads the oMLX firewall rules at boot, and again when they change.
+  # `pfctl -E` takes a reference that keeps pf enabled after this job exits.
+  launchd.daemons.omlx-firewall = {
+    script = ''
+      /sbin/pfctl -E
+      /sbin/pfctl -a com.apple/omlx -f ${omlxFirewall}
+    '';
+    serviceConfig = {
+      RunAtLoad = true;
+      StandardOutPath = "/var/log/omlx-firewall.log";
+      StandardErrorPath = "/var/log/omlx-firewall.log";
     };
   };
 

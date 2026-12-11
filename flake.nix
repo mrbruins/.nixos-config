@@ -42,6 +42,14 @@
       url = "github:tylergraydev/homebrew-cctm";
       flake = false;
     };
+    # oMLX's repository is its own tap. Pinned to the commit whose formula
+    # installs 0.8.5: its main branch carries release candidates, and from
+    # 9 December 2026 a first install without full Xcode asks y/N, which an
+    # unattended activation cannot answer. Bump by hand; see the README.
+    omlx-tap = {
+      url = "github:jundot/omlx/4acaf21817382d7956dc38de81693b6e9877ce1b";
+      flake = false;
+    };
     # Captures and applies macOS settings for the *-settings apps only; never
     # imported as a module, so `rig switch` doesn't apply settings. See README.
     nix-plist-manager = {
@@ -61,6 +69,7 @@
       dynatrace-oss-tap,
       devvmhq-tap,
       cctm-tap,
+      omlx-tap,
       home-manager,
       home-manager-stable,
       nixpkgs,
@@ -168,6 +177,17 @@
         ./hosts/darwin/MacBook-Pro-Michiel.nix
       ];
       macStudioConfiguration = mkDarwinSystem [
+        nix-homebrew.darwinModules.nix-homebrew
+        {
+          # Homebrew only for oMLX (hosts/darwin/Mac-Studio.nix).
+          nix-homebrew = {
+            inherit user;
+            enable = true;
+            taps."jundot/homebrew-omlx" = omlx-tap;
+            extraEnv.HOMEBREW_ORIGINAL_BREW_FILE = "/opt/homebrew/bin/brew";
+            mutableTaps = false;
+          };
+        }
         ./hosts/darwin/Mac-Studio.nix
       ];
       mkNixosSystem =
