@@ -21,6 +21,7 @@ in
 {
   imports = [
     ../../modules/darwin/base.nix
+    ../../profiles/language-servers.nix
   ];
 
   networking.hostName = "Mac-Studio";

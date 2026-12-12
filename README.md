@@ -50,13 +50,14 @@ A Nix flake managing **macOS** (nix-darwin) and **NixOS** system configuration f
 
 ## Configuration Architecture
 
-Hosts are explicit composition roots. What machines share lives in three profiles:
+Hosts are explicit composition roots. What machines share lives in these profiles:
 
 | Profile | Kind | Contents |
 |---|---|---|
 | `profiles/cli` | Home Manager | Shell, editor, command-line tools, direnv, and the seven-day cooldown for npm, Bun and uv. Every machine has it. |
 | `profiles/workstation` | Home Manager | Adds runtimes, fonts, and SSH and Git configuration. MacBook only. |
 | `profiles/server` | NixOS | Key-only SSH, Tailscale, one human account, pulling `main`, and the CLI profile. |
+| `profiles/language-servers.nix` | nix-darwin or NixOS | Language servers for Claude Code's LSP plugins (TypeScript, Pyright, C#). Both Macs. |
 
 Imports are explicit; there is no module registry or automatic import tree.
 
@@ -411,6 +412,7 @@ Defined in `modules/darwin/home-manager.nix`:
 |---|---|
 | CLI tool for every machine | `profiles/cli/packages.nix` |
 | Runtime or desktop tool for the MacBook | `profiles/workstation/packages.nix` |
+| Language server for an agent's LSP plugin | `profiles/language-servers.nix` |
 | macOS GUI app (Homebrew cask) | `modules/darwin/casks.nix` |
 | Custom derivation / fork | New file in `overlays/` |
 

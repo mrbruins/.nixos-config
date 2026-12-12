@@ -17,6 +17,7 @@ with pkgs;
   tree
 
   # Files and text
+  ast-grep # structural code search; nixpkgs ships only `ast-grep`, not `sg`
   fd
   jq
   ripgrep

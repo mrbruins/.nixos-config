@@ -5,6 +5,7 @@
   imports = [
     ../../modules/darwin/base.nix
     ../../modules/darwin/home-manager.nix
+    ../../profiles/language-servers.nix
   ];
 
   # Load configuration that is shared across systems
