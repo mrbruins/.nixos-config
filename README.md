@@ -236,6 +236,16 @@ private key in that vault. Git uses it for `https://github.com`: on the NAS for 
 On the NAS the agent may run, without a password, exactly: `sudo comin confirmation accept`, `sudo comin suspend`,
 `sudo comin resume`, `sudo comin fetch` and `sudo systemctl start nas-alert-monthly.service`.
 
+### Rex on the NAS
+
+The NAS runs a personal [Rex](https://www.superlogical.com/rex) server for `michielbruins`
+(`hosts/nixos/nas/rex.nix`), from Superlogical's own flake, the `rex` input. It is a systemd user service,
+started at boot by lingering, and listens only on its Unix socket. Clients reach it over SSH: in the Rex app,
+add the host `ssh://michielbruins@nas` (or its tailnet name). Its sessions run as that account and outlive
+any client. A deploy installs a new Rex but leaves the running server alone, so sessions survive; switch to
+the new version when convenient with `systemctl --user restart rex`, which ends every session. Logs:
+`journalctl --user -u rex`.
+
 ### Updates
 
 `.github/workflows/update-lock.yml` opens a pull request every Monday that moves each branch-tracking input to
@@ -243,7 +253,8 @@ the newest revision that has been public for seven days. GitHub waits for a pers
 to run* on it and approve it (the `main` ruleset needs one approving review, so the agent's GitHub App cannot
 merge its own pull requests); then it merges itself once the required checks pass. Run
 it by hand with `gh workflow run update-lock.yml`. Inputs pinned to a version stay put until a person moves
-them: `determinate` (together with `apps/aarch64-darwin/bootstrap`), `homebrew-brew`, `comin` and `disko`. To skip the
+them: `determinate` (together with `apps/aarch64-darwin/bootstrap`), `homebrew-brew`, `comin`, `disko` and
+`rex` (Superlogical's stable channel, not on GitHub). To skip the
 cooldown for an urgent fix, run `nix flake update <input>` on a branch.
 
 Actions are pinned to full commit SHAs. This repository is public, so standard hosted runners (including

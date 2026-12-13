@@ -16,6 +16,7 @@ in
     ./nas/hardware.nix
     ./nas/home-assistant.nix
     ./nas/networking.nix
+    ./nas/rex.nix
     ./nas/samba.nix
     ./nas/snapshots.nix
     ./nas/storage.nix
