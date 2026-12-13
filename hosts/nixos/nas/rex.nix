@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 
 let
   user = "michielbruins";
@@ -17,6 +17,11 @@ in
     # home-manager writes no ~/.ssh/config here; the guard is system-wide below.
     programs.rex.sshGuard = false;
   };
+
+  # The Rex iOS app's SSH speaks only hmac-sha2-256, not the -etm MACs that are
+  # NixOS's default. mkOptionDefault adds it to that default list, so sshd keeps
+  # offering (and preferring) the stronger ones.
+  services.openssh.settings.Macs = lib.mkOptionDefault [ "hmac-sha2-256" ];
 
   # The user service starts at boot, without a login (also set by remote-agent).
   users.users.${user}.linger = true;
