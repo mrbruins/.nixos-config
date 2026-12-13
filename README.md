@@ -37,6 +37,7 @@ A Nix flake managing **macOS** (nix-darwin) and **NixOS** system configuration f
 ├── modules/
 │   ├── shared/             # Cross-platform system features
 │   └── darwin/             # macOS-only config (base, casks, dock)
+├── pkgs/                   # Packages nixpkgs lacks: Node with the latest npm major
 ├── overlays/               # Custom nixpkgs overlays (auto-loaded when present)
 ├── settings/               # Captured macOS settings, applied only by apply-settings
 │   ├── <host>/system.nix   # System Settings per Mac, written by capture-settings

@@ -37,7 +37,7 @@ in
   environment.systemPackages = [
     pkgs.ollama
     pkgs.claude-code
-    pkgs.nodejs_24
+    (pkgs.callPackage ../../pkgs/nodejs.nix { })
     agentGithubToken
   ];
 

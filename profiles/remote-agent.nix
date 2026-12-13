@@ -16,7 +16,7 @@ in
 # it needs: Node, Claude Code, Git and a user manager that runs without a login.
 {
   environment.systemPackages = [
-    pkgs.nodejs_24
+    (pkgs.callPackage ../pkgs/nodejs.nix { })
     pkgs.git
     # Unstable: Claude Code changes weekly, and the stable channel lags months.
     pkgs-unstable.claude-code

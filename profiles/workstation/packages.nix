@@ -20,7 +20,7 @@ with pkgs;
   # Runtimes
   bun
   dotnet-sdk_10
-  nodejs_24
+  (callPackage ../../pkgs/nodejs.nix { })
   python314
   virtualenv
 
