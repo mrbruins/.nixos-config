@@ -41,6 +41,7 @@ in
 {
   imports = [
     ../../modules/darwin/base.nix
+    ../../profiles/language-servers.nix
   ];
 
   networking.hostName = "Mac-Studio";
@@ -55,7 +56,7 @@ in
   # Claude Code and Node for T3 Code (interim remote agents; see the README).
   environment.systemPackages = [
     pkgs.claude-code
-    pkgs.nodejs_24
+    (pkgs.callPackage ../../pkgs/nodejs.nix { })
     agentGithubToken
   ];
 

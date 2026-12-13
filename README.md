@@ -37,6 +37,7 @@ A Nix flake managing **macOS** (nix-darwin) and **NixOS** system configuration f
 ├── modules/
 │   ├── shared/             # Cross-platform system features
 │   └── darwin/             # macOS-only config (base, casks, dock)
+├── pkgs/                   # Packages nixpkgs lacks: Node with the latest npm major
 ├── overlays/               # Custom nixpkgs overlays (auto-loaded when present)
 ├── settings/               # Captured macOS settings, applied only by apply-settings
 │   ├── <host>/system.nix   # System Settings per Mac, written by capture-settings
@@ -50,13 +51,14 @@ A Nix flake managing **macOS** (nix-darwin) and **NixOS** system configuration f
 
 ## Configuration Architecture
 
-Hosts are explicit composition roots. What machines share lives in three profiles:
+Hosts are explicit composition roots. What machines share lives in these profiles:
 
 | Profile | Kind | Contents |
 |---|---|---|
 | `profiles/cli` | Home Manager | Shell, editor, command-line tools, direnv, and the seven-day cooldown for npm, Bun and uv. Every machine has it. |
 | `profiles/workstation` | Home Manager | Adds runtimes, fonts, and SSH and Git configuration. MacBook only. |
 | `profiles/server` | NixOS | Key-only SSH, Tailscale, one human account, pulling `main`, and the CLI profile. |
+| `profiles/language-servers.nix` | nix-darwin or NixOS | Language servers for Claude Code's LSP plugins (TypeScript, Pyright, C#). Both Macs. |
 
 Imports are explicit; there is no module registry or automatic import tree.
 
@@ -235,6 +237,16 @@ private key in that vault. Git uses it for `https://github.com`: on the NAS for 
 On the NAS the agent may run, without a password, exactly: `sudo comin confirmation accept`, `sudo comin suspend`,
 `sudo comin resume`, `sudo comin fetch` and `sudo systemctl start nas-alert-monthly.service`.
 
+### Rex on the NAS
+
+The NAS runs a personal [Rex](https://www.superlogical.com/rex) server for `michielbruins`
+(`hosts/nixos/nas/rex.nix`), from Superlogical's own flake, the `rex` input. It is a systemd user service,
+started at boot by lingering, and listens only on its Unix socket. Clients reach it over SSH: in the Rex app,
+add the host `ssh://michielbruins@nas` (or its tailnet name). Its sessions run as that account and outlive
+any client. A deploy installs a new Rex but leaves the running server alone, so sessions survive; switch to
+the new version when convenient with `systemctl --user restart rex`, which ends every session. Logs:
+`journalctl --user -u rex`.
+
 ### Local inference (Mac Studio)
 
 The Mac Studio serves local models to LiteLLM on the NAS with [oMLX](https://github.com/jundot/omlx)
@@ -270,7 +282,8 @@ to run* on it and approve it (the `main` ruleset needs one approving review, so 
 merge its own pull requests); then it merges itself once the required checks pass. Run
 it by hand with `gh workflow run update-lock.yml`. Inputs pinned to a version stay put until a person moves
 them: `determinate` (together with `apps/aarch64-darwin/bootstrap`), `homebrew-brew`, `comin`, `disko` and
-`omlx-tap` (see [Local inference](#local-inference-mac-studio)). To skip the
+`rex` (Superlogical's stable channel, not on GitHub) and `omlx-tap` (see
+[Local inference](#local-inference-mac-studio)). To skip the
 cooldown for an urgent fix, run `nix flake update <input>` on a branch.
 
 Actions are pinned to full commit SHAs. This repository is public, so standard hosted runners (including
@@ -440,6 +453,7 @@ Defined in `modules/darwin/home-manager.nix`:
 |---|---|
 | CLI tool for every machine | `profiles/cli/packages.nix` |
 | Runtime or desktop tool for the MacBook | `profiles/workstation/packages.nix` |
+| Language server for an agent's LSP plugin | `profiles/language-servers.nix` |
 | macOS GUI app (Homebrew cask) | `modules/darwin/casks.nix` |
 | Custom derivation / fork | New file in `overlays/` |
 

@@ -89,7 +89,8 @@ update() {
 }
 
 # Exempt npm tools, declared one per line by a Home Manager profile. Each is
-# installed at its latest release, past the cooldown, and linked into ~/.local/bin.
+# installed at its latest release, past the cooldown, and linked into ~/.local/bin
+# under its unscoped name, which must be its executable's name.
 NPM_TOOLS="$HOME/.config/rig/npm-tools"
 NPM_PREFIX="$HOME/.local/share/rig/npm"
 
@@ -102,7 +103,7 @@ npmTools() {
     say "$tool (npm)"
     npm install --global --prefix "$NPM_PREFIX" --min-release-age=0 --ignore-scripts --no-fund --no-audit "$tool@latest"
     mkdir -p "$HOME/.local/bin"
-    ln -sfn "$NPM_PREFIX/bin/$tool" "$HOME/.local/bin/$tool"
+    ln -sfn "$NPM_PREFIX/bin/${tool##*/}" "$HOME/.local/bin/${tool##*/}"
   done <"$NPM_TOOLS"
 }
 
@@ -139,7 +140,7 @@ drift() {
     | sort | section "uv tools"
   # Claude Code and the npm tools are exempt tools that rig update installs.
   local exempt
-  exempt="$(printf 'claude\n'; cat "$NPM_TOOLS" 2>/dev/null || true)"
+  exempt="$(printf 'claude\n'; sed 's#.*/##' "$NPM_TOOLS" 2>/dev/null || true)"
   for prefix in "$HOME/.local/bin" "$HOME/go/bin" "$HOME/.cargo/bin" "$HOME/.bun/bin"; do
     executables "$prefix" | { grep -vxF "$exempt" || true; } | section "Programs in $prefix"
   done

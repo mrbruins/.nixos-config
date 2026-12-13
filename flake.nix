@@ -21,6 +21,12 @@
       url = "github:nix-community/disko/v1.13.0";
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
+    # Rex, Superlogical's terminal multiplexer: their prebuilt release, stable
+    # channel. Not on GitHub, so the weekly update skips it: `nix flake update rex`.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
+    };
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
     nix-homebrew = {
       url = "github:zhaofengli-wip/nix-homebrew";
@@ -75,6 +81,7 @@
       nixpkgs,
       nixpkgs-stable,
       nix-plist-manager,
+      rex,
     }@inputs:
     let
       user = "michielbruins";
@@ -211,6 +218,7 @@
         };
       nasConfiguration = mkNixosSystem [
         disko.nixosModules.disko
+        { home-manager.sharedModules = [ rex.homeManagerModules.default ]; }
         ./hosts/nixos/nas.nix
       ];
       agentHostConfiguration = mkNixosSystem [ ./hosts/nixos/agent-host.nix ];

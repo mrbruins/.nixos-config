@@ -1,0 +1,5 @@
+{
+  "enabledPlugins": {
+    "1password-developer-tools@anthropic-plugin-directory": true
+  }
+}
