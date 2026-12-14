@@ -23,7 +23,8 @@ A Nix flake managing **macOS** (nix-darwin) and **NixOS** system configuration f
 ├── flake.nix               # Entry point; inputs and system outputs
 ├── assets/icon.svg         # Project icon (the NixOS snowflake), not used by Nix
 ├── .github/
-│   └── workflows/          # CI: flake evaluation and per-host closure builds
+│   ├── scripts/            # CI helpers: which hosts changed, flake input updates
+│   └── workflows/          # CI: flake evaluation and builds of changed hosts
 ├── hosts/
 │   ├── darwin/
 │   │   ├── MacBook-Pro-Michiel.nix  # MacBook entry point
@@ -166,16 +167,17 @@ failure it starts by itself, then waits at FileVault for step 7's password. oMLX
 
 ## CI
 
-`.github/workflows/nix-checks.yml` runs on pull requests (stacked ones too), pushes to `main` and manual dispatch,
-with read-only `contents` permission. It never activates a machine.
+`.github/workflows/nix-checks.yml` runs on pull requests (stacked ones too), pushes to `main`, manual dispatch
+and every Monday, with read-only `contents` permission. It never activates a machine.
 
-1. **Evaluate** (`ubuntu-latest`): `nix flake check --all-systems --no-build`.
-2. **Build** each host's `checks.<system>.<host>` closure on a matching runner: `macos-latest` (ARM64) for
-   `MacBook-Pro-Michiel` and `Mac-Studio`, `ubuntu-latest` (x86_64) for `nas`, `agent-host` and `linux-cli`, and the
-   `nas-storage` VM test.
-
-3. **Required checks** passes when evaluation and all builds passed, except the MacBook's, which only informs.
-   `main` accepts nothing without it.
+1. **Evaluate** (`ubuntu-latest`): `nix flake check --all-systems --no-build`, then
+   `.github/scripts/changed-checks.sh` lists the `checks.<system>.<host>` whose derivation differs from the base
+   commit's: the PR's base branch, or the commit `main` was on before a push. A check with the same derivation
+   builds exactly what it built before, so it is skipped. The Monday run and manual dispatch list every check.
+2. **Build** each listed closure on a matching runner: `macos-latest` (ARM64) for `aarch64-darwin`, `ubuntu-latest`
+   (x86_64) for `x86_64-linux`. Skipped when nothing is listed.
+3. **Required checks** passes when evaluation passed and every build passed or none was needed, except the
+   MacBook's, which only informs. `main` accepts nothing without it.
 
 ### Deployment
 
