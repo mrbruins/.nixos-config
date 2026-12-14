@@ -11,4 +11,4 @@ Exempt tools are named explicitly; today they are Claude Code and t3-code, which
 
 ## Consequences
 
-An urgent security fix needs a deliberate override. Not every path can enforce the age: Homebrew casks that update themselves do not have one, Dockhand counts from the image's build date, and Git deployments of container stacks bypass it.
+An urgent security fix needs a deliberate override. Not every path can enforce the age: Homebrew casks that update themselves do not have one, Dockhand counts from the image's build date, Git deployments of container stacks bypass it, and oMLX's Homebrew formula installs its Python dependencies with pip at their newest release (docs/adr/0004-omlx-on-the-mac-studio.md).
