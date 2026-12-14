@@ -131,7 +131,6 @@ EOF
         { path = "/Applications/Microsoft Outlook.app/"; }
         { path = "/Applications/Microsoft Teams.app/"; }
         { path = "/Applications/Microsoft To Do.app/"; }
-        { path = "/Users/michielbruins/Applications/OI.app/"; }
         { path = "/Applications/Slack.app"; }
         { path = "/System/Applications/Utilities/Screen Sharing.app/"; }
         { path = "/Applications/Claude.app/"; }
