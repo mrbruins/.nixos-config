@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2149.6613 -2149.6613 2304 2304">
+  <defs>
+    <linearGradient id="dark" gradientUnits="userSpaceOnUse" x1="-320" y1="-554.25629" x2="128" y2="221.7025">
+      <stop offset="0%" stop-color="#3e5993"/>
+      <stop offset="25%" stop-color="#4564a5"/>
+      <stop offset="100%" stop-color="#4d6fb7"/>
+    </linearGradient>
+    <linearGradient id="light" gradientUnits="userSpaceOnUse" x1="-320" y1="-554.25629" x2="128" y2="221.7025">
+      <stop offset="0%" stop-color="#6d9bbc"/>
+      <stop offset="25%" stop-color="#72a9cf"/>
+      <stop offset="100%" stop-color="#77b6e1"/>
+    </linearGradient>
+    <polygon id="lambda" points="-128,0 -304,-304.84094 -176,-526.54345 384,443.40501 128,443.40501 0,221.7025 -128,443.40501 -256,443.40501 -320,332.55376"/>
+  </defs>
+  <use href="#lambda" fill="url(#dark)" transform="translate(-1317.6613,-443.40498)"/>
+  <use href="#lambda" fill="url(#light)" transform="rotate(60,45.169329,-1917.0869)"/>
+  <use href="#lambda" fill="url(#dark)" transform="rotate(120,-210.83065,-1156.3348)"/>
+  <use href="#lambda" fill="url(#light)" transform="rotate(180,-338.83064,-775.95875)"/>
+  <use href="#lambda" fill="url(#dark)" transform="rotate(-120,-466.83063,-395.5827)"/>
+  <use href="#lambda" fill="url(#light)" transform="rotate(-60,-722.83062,365.16941)"/>
+</svg>

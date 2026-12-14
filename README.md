@@ -21,6 +21,7 @@ A Nix flake managing **macOS** (nix-darwin) and **NixOS** system configuration f
 
 ```
 ├── flake.nix               # Entry point; inputs and system outputs
+├── assets/icon.svg         # Project icon (the NixOS snowflake), not used by Nix
 ├── .github/
 │   └── workflows/          # CI: flake evaluation and per-host closure builds
 ├── hosts/
