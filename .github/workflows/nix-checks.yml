@@ -1,6 +1,7 @@
-# Evaluate the flake and build every host's system closure on a runner that
-# matches the host's OS and architecture. CI builds only; it never activates a
-# machine.
+# Evaluate the flake and build, on a runner that matches the host's OS and
+# architecture, each host's closure whose derivation the change altered (see
+# .github/scripts/changed-checks.sh). The weekly schedule and manual dispatch
+# build every host. CI builds only; it never activates a machine.
 #
 # Runners: standard GitHub-hosted runners. On a public repository they are
 # free (including ARM macOS); if the repository becomes private they consume
@@ -13,13 +14,19 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Weekly full build: catches what breaks without a derivation changing, such
+  # as a source that disappeared upstream.
+  schedule:
+    - cron: "23 4 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A newer push to a PR replaces its run. Runs on main all finish: each builds
+# only what its own push changed, so cancelling one would skip those hosts.
 concurrency:
-  group: nix-checks-${{ github.ref }}
+  group: nix-checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -27,19 +34,40 @@ jobs:
     name: Evaluate flake (all systems)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.changed.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # the base commit, to compare derivations against
 
       - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
 
       - name: nix flake check --all-systems --no-build
         run: nix flake check --all-systems --no-build
 
+      # A PR is checked out as its merge commit, whose first parent is the base
+      # branch. A push compares against the commit main was on before it.
+      - name: Hosts whose derivation changed
+        id: changed
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base="$(git rev-parse HEAD^1)" ;;
+            push) base="$BEFORE" ;;
+            *) base="" ;;
+          esac
+          matrix="$(.github/scripts/changed-checks.sh "$base")"
+          echo "Building: $matrix"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build ${{ matrix.host }} (${{ matrix.system }})
     needs: evaluate
+    if: needs.evaluate.outputs.matrix != '[]'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     # The MacBook does not pull main, so its build only informs (ADR 0001).
@@ -47,28 +75,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - host: MacBook-Pro-Michiel
-            system: aarch64-darwin
-            runner: macos-latest # ARM64 (Apple silicon)
-          - host: Mac-Studio
-            system: aarch64-darwin
-            runner: macos-latest # ARM64 (Apple silicon)
-          - host: agent-host
-            system: x86_64-linux
-            runner: ubuntu-latest # x86_64
-          - host: nas
-            system: x86_64-linux
-            runner: ubuntu-latest # x86_64
-          - host: nas-alerts # VM test
-            system: x86_64-linux
-            runner: ubuntu-latest # x86_64
-          - host: nas-storage # VM test
-            system: x86_64-linux
-            runner: ubuntu-latest # x86_64
-          - host: linux-cli
-            system: x86_64-linux
-            runner: ubuntu-latest # x86_64
+        include: ${{ fromJSON(needs.evaluate.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,7 +94,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # The build job is skipped when no derivation changed.
       - name: Evaluation and every required build succeeded
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: test "$RESULTS" = "success success"
+          EVALUATE: ${{ needs.evaluate.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          test "$EVALUATE" = success
+          test "$BUILD" = success || test "$BUILD" = skipped
