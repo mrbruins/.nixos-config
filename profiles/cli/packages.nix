@@ -34,7 +34,7 @@ with pkgs;
   wget
 
   # Development
-  codex # OpenAI's coding agent; stable hosts take it from unstable, see flake.nix
+  (callPackage ../../pkgs/codex-update.nix { }) # installs Codex itself, hourly; see the README
   gh
   git
   uv
