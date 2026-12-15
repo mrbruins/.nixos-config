@@ -197,9 +197,9 @@ The NixOS hosts run [comin](https://github.com/nlewo/comin), which builds `main`
 T3 Code and Claude Code run on the Mac Studio and the NAS, so agent sessions survive the MacBook losing its
 connection. This is an interim step, decided on 2 December 2026, until the agent-host VM and devvm cells exist:
 agents there run as `michielbruins` without a sandbox, and on the NAS that account is in `wheel` and `docker`.
-Nix provides Node and Claude Code (`profiles/remote-agent.nix` on NixOS, `hosts/darwin/Mac-Studio.nix`),
-and Codex updates itself (see [Codex](#codex)); T3 installs and updates itself. Once per machine, over SSH,
-after the change is deployed:
+Nix provides Node and Claude Code (`profiles/remote-agent.nix` on NixOS, `hosts/darwin/Mac-Studio.nix`), and the
+first install of [Codex](#codex); T3 installs and updates itself. Once per machine, over SSH, after the change
+is deployed:
 
 ```bash
 claude                        # sign in to Claude with the subscription (opens a URL to finish in a browser)
@@ -244,19 +244,10 @@ On the NAS the agent may run, without a password, exactly: `sudo comin confirmat
 
 ### Codex
 
-Every machine runs the newest release of OpenAI's Codex CLI, alphas included, outside the seven-day cooldown.
-`codex-update` installs it with OpenAI's installer into `~/.codex/packages/standalone`, linked from
-`~/.local/bin`. It runs every hour, and by hand whenever you want: on the Macs as the launchd daemon
-`org.nixos.codex-update` (log: `~/Library/Logs/codex-update.log`), on Linux as the systemd user timer
-`codex-update` (`journalctl --user -u codex-update`; without lingering only while you are logged in).
-
-T3 Code's update button and `codex update` also work, but they know only the stable channel. T3 offers an update
-once a stable release is newer than the installed alpha. `codex update` always installs the stable release, even
-over a newer alpha; the next hourly run moves back to the newest.
-
-If an alpha is broken, stop the hourly run and install the stable release with `codex update`: on a Mac after
-`sudo launchctl bootout system/org.nixos.codex-update`, on Linux after `systemctl --user stop codex-update.timer`.
-A reboot or a deploy can start it again.
+Every machine has OpenAI's Codex CLI, on its stable channel and outside the seven-day cooldown. Activation
+installs it with OpenAI's installer when it is missing (`pkgs/codex-install.nix`), into
+`~/.codex/packages/standalone`, linked from `~/.local/bin`. After that it changes only when you update it: with
+T3 Code's update button, `codex update`, or `rig update` on a Mac.
 
 On the NAS, T3 finds Codex only after its service has restarted once since the deploy that added it:
 `systemctl --user restart t3code`.

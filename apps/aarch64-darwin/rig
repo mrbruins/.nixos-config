@@ -82,6 +82,10 @@ update() {
     say "Claude Code"
     "$HOME/.local/bin/claude" update
   fi
+  if [[ -x "$HOME/.local/bin/codex" ]]; then
+    say "Codex"
+    "$HOME/.local/bin/codex" update
+  fi
   shellHint
   # The rig just activated: this one still has the old npm tools and
   # declarations, so the new one finishes the update.
@@ -138,8 +142,7 @@ drift() {
   done
   find "$HOME/.local/share/uv/tools" -maxdepth 1 -mindepth 1 -type d ! -name '.*' -exec basename {} \; 2>/dev/null \
     | sort | section "uv tools"
-  # Claude Code, Codex and the npm tools are exempt tools that update themselves
-  # or through rig update.
+  # Claude Code, Codex and the npm tools are exempt tools that rig update installs.
   local exempt
   exempt="$(printf '%s\n' claude codex codex-code-mode-host; sed 's#.*/##' "$NPM_TOOLS" 2>/dev/null || true)"
   for prefix in "$HOME/.local/bin" "$HOME/go/bin" "$HOME/.cargo/bin" "$HOME/.bun/bin"; do
@@ -249,7 +252,7 @@ case "$command" in
   switch) switch "$@"; shellHint ;;
   update) update ;;
   drift) drift ;;
-  finish-update) say "Codex"; codex-update || true; npmTools; drift ;; # internal: the last steps of update, run by the new rig
+  finish-update) npmTools; drift ;; # internal: the last steps of update, run by the new rig
   rollback) exec "$APPS/rollback" "$@" ;;
   pin) exec "$APPS/pin-known-good" ;;
   docker) docker_vm "$@" ;;

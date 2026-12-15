@@ -34,7 +34,6 @@ with pkgs;
   wget
 
   # Development
-  (callPackage ../../pkgs/codex-update.nix { }) # installs Codex itself, hourly; see the README
   gh
   git
   uv

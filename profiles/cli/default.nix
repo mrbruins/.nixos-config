@@ -21,28 +21,15 @@
     }
   ];
 
-  # Codex updates itself every hour. On the Macs a launchd daemon does this
-  # (modules/darwin/base.nix), because an agent waits for a desktop login.
-  systemd.user = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    services.codex-update = {
-      Unit.Description = "Update the Codex CLI";
-      Service = {
-        Type = "oneshot";
-        ExecStart = lib.getExe (pkgs.callPackage ../../pkgs/codex-update.nix { });
-      };
-    };
-    timers.codex-update = {
-      Unit.Description = "Update the Codex CLI every hour";
-      Timer = {
-        OnActiveSec = "1min";
-        OnUnitActiveSec = "1h";
-      };
-      Install.WantedBy = [ "timers.target" ];
-    };
-  };
-
   home = {
     packages = import ./packages.nix { inherit pkgs; };
+
+    # Codex updates itself, so Nix only puts it there the first time. Offline,
+    # the next activation tries again.
+    activation.installCodex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run ${lib.getExe (pkgs.callPackage ../../pkgs/codex-install.nix { })} \
+        || warnEcho "Codex was not installed; the next activation tries again"
+    '';
 
     file = {
       # npm 11+: days.

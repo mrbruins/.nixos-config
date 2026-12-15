@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ ... }:
 
 let
   user = "michielbruins";
@@ -19,25 +19,5 @@ in
     checks.verifyNixPath = false;
     primaryUser = user;
     stateVersion = 5;
-  };
-
-  # Keeps the Codex CLI at its newest release (pkgs/codex-update.nix). A daemon
-  # running as the user, not an agent: the Studio has no desktop login.
-  launchd.daemons.codex-update = {
-    command = lib.getExe (pkgs.callPackage ../../pkgs/codex-update.nix { });
-    serviceConfig = {
-      UserName = user;
-      GroupName = "staff";
-      RunAtLoad = true;
-      StartInterval = 3600;
-      ProcessType = "Background";
-      EnvironmentVariables = {
-        HOME = "/Users/${user}";
-        USER = user;
-        PATH = "/usr/bin:/bin:/usr/sbin:/sbin";
-      };
-      StandardOutPath = "/Users/${user}/Library/Logs/codex-update.log";
-      StandardErrorPath = "/Users/${user}/Library/Logs/codex-update.log";
-    };
   };
 }
