@@ -279,6 +279,19 @@ daemon `org.nixos.omlx` runs it on port 8000. The pf anchor `com.apple/omlx` adm
 (`192.168.2.20`) and loopback to that port. oMLX serves every model in `~/.omlx/models`, and keeps reusable prompt
 prefixes in `~/.omlx/cache`, up to 100 GB. Logs go to `~/Library/Logs/omlx.log`.
 
+Homebrew's Python bottle needs the Xcode Command Line Tools, so install them first. Without them, `rig update`
+leaves oMLX uninstalled and the log says `/opt/homebrew/bin/omlx: No such file or directory`. Over SSH, without a
+desktop login:
+
+```bash
+sudo touch /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
+softwareupdate -l | grep 'Label: Command Line Tools'   # note the label
+sudo softwareupdate -i '<label>'
+sudo rm /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
+```
+
+Then run `rig update` again, or `brew install jundot/omlx/omlx`.
+
 Once per machine, after the change is deployed:
 
 1. Make an API key for oMLX, for example with `openssl rand -hex 32`, and save it in 1Password.
