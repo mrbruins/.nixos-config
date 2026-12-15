@@ -24,6 +24,13 @@
   home = {
     packages = import ./packages.nix { inherit pkgs; };
 
+    # Codex updates itself, so Nix only puts it there the first time. Offline,
+    # the next activation tries again.
+    activation.installCodex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run ${lib.getExe (pkgs.callPackage ../../pkgs/codex-install.nix { })} \
+        || warnEcho "Codex was not installed; the next activation tries again"
+    '';
+
     file = {
       # npm 11+: days.
       ".npmrc".text = ''

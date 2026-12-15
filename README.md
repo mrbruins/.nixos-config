@@ -197,11 +197,13 @@ The NixOS hosts run [comin](https://github.com/nlewo/comin), which builds `main`
 T3 Code and Claude Code run on the Mac Studio and the NAS, so agent sessions survive the MacBook losing its
 connection. This is an interim step, decided on 2 December 2026, until the agent-host VM and devvm cells exist:
 agents there run as `michielbruins` without a sandbox, and on the NAS that account is in `wheel` and `docker`.
-Nix provides Node and Claude Code (`profiles/remote-agent.nix` on NixOS, `hosts/darwin/Mac-Studio.nix`); T3
-installs and updates itself. Once per machine, over SSH, after the change is deployed:
+Nix provides Node and Claude Code (`profiles/remote-agent.nix` on NixOS, `hosts/darwin/Mac-Studio.nix`), and the
+first install of [Codex](#codex); T3 installs and updates itself. Once per machine, over SSH, after the change
+is deployed:
 
 ```bash
 claude                        # sign in to Claude with the subscription (opens a URL to finish in a browser)
+codex login --device-auth     # sign in to Codex (prints a URL and a code to finish in a browser)
 npx t3@latest up --headless   # install the T3 service, sign in with the URL and code it prints
 ```
 
@@ -239,6 +241,16 @@ private key in that vault. Git uses it for `https://github.com`: on the NAS for 
 (`/etc/gitconfig`), on the Mac Studio only inside T3's agent sessions. For gh: `GH_TOKEN=$(agent-github-token) gh pr create ...`.
 On the NAS the agent may run, without a password, exactly: `sudo comin confirmation accept`, `sudo comin suspend`,
 `sudo comin resume`, `sudo comin fetch` and `sudo systemctl start nas-alert-monthly.service`.
+
+### Codex
+
+Every machine has OpenAI's Codex CLI, on its stable channel and outside the seven-day cooldown. Activation
+installs it with OpenAI's installer when it is missing (`pkgs/codex-install.nix`), into
+`~/.codex/packages/standalone`, linked from `~/.local/bin`. After that it changes only when you update it: with
+T3 Code's update button, `codex update`, or `rig update` on a Mac.
+
+On the NAS, T3 finds Codex only after its service has restarted once since the deploy that added it:
+`systemctl --user restart t3code`.
 
 ### Rex on the NAS
 

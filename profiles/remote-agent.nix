@@ -1,4 +1,9 @@
-{ pkgs, pkgs-unstable, ... }:
+{
+  lib,
+  pkgs,
+  pkgs-unstable,
+  ...
+}:
 
 let
   user = "michielbruins";
@@ -57,6 +62,24 @@ in
 
   # The T3 service is a systemd user unit; lingering starts it at boot.
   users.users.${user}.linger = true;
+
+  # T3 writes its own unit, without ~/.local/bin on PATH, where Codex installs
+  # and updates itself. This drop-in adds it, from the unit's next start.
+  systemd.user.services.t3code = {
+    overrideStrategy = "asDropin";
+    environment.PATH = lib.mkForce (
+      lib.concatStringsSep ":" [
+        "%h/.local/bin"
+        "/run/wrappers/bin"
+        "%h/.nix-profile/bin"
+        "/nix/profile/bin"
+        "%h/.local/state/nix/profile/bin"
+        "/etc/profiles/per-user/${user}/bin"
+        "/nix/var/nix/profiles/default/bin"
+        "/run/current-system/sw/bin"
+      ]
+    );
+  };
 
   # `t3 pair --tailscale` publishes T3 on the tailnet with Tailscale Serve
   # (https://<host>.<tailnet>.ts.net, tailnet only), which tailscaled allows
