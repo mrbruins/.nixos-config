@@ -197,11 +197,12 @@ The NixOS hosts run [comin](https://github.com/nlewo/comin), which builds `main`
 T3 Code and Claude Code run on the Mac Studio and the NAS, so agent sessions survive the MacBook losing its
 connection. This is an interim step, decided on 2 December 2026, until the agent-host VM and devvm cells exist:
 agents there run as `michielbruins` without a sandbox, and on the NAS that account is in `wheel` and `docker`.
-Nix provides Node and Claude Code (`profiles/remote-agent.nix` on NixOS, `hosts/darwin/Mac-Studio.nix`); T3
-installs and updates itself. Once per machine, over SSH, after the change is deployed:
+Nix provides Node and Claude Code (`profiles/remote-agent.nix` on NixOS, `hosts/darwin/Mac-Studio.nix`), and
+Codex through `profiles/cli`; T3 installs and updates itself. Once per machine, over SSH, after the change is deployed:
 
 ```bash
 claude                        # sign in to Claude with the subscription (opens a URL to finish in a browser)
+codex login --device-auth     # sign in to Codex (prints a URL and a code to finish in a browser)
 npx t3@latest up --headless   # install the T3 service, sign in with the URL and code it prints
 ```
 

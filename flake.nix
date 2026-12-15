@@ -197,6 +197,11 @@
         }
         ./hosts/darwin/Mac-Studio.nix
       ];
+      # Codex changes weekly and the stable channel lags months, so the machines
+      # on stable take it from unstable, like Claude Code.
+      codexOverlay = final: _: {
+        inherit (nixpkgs.legacyPackages.${final.stdenv.hostPlatform.system}) codex;
+      };
       mkNixosSystem =
         modules:
         nixpkgs-stable.lib.nixosSystem {
@@ -213,6 +218,7 @@
           modules = [
             comin.nixosModules.comin
             home-manager-stable.nixosModules.home-manager
+            { nixpkgs.overlays = [ codexOverlay ]; }
           ]
           ++ modules;
         };
@@ -229,6 +235,7 @@
           pkgs = import nixpkgs-stable {
             inherit system;
             config.allowUnfreePredicate = pkg: pkg.pname or "" == "unrar";
+            overlays = [ codexOverlay ];
           };
           modules = [
             ./profiles/cli

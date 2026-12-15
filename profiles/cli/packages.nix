@@ -34,6 +34,7 @@ with pkgs;
   wget
 
   # Development
+  codex # OpenAI's coding agent; stable hosts take it from unstable, see flake.nix
   gh
   git
   uv
