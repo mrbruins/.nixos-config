@@ -9,6 +9,7 @@ let
   user = "michielbruins";
   op = "${pkgs-unstable._1password-cli}/bin/op";
   agentGithubToken = import ../modules/shared/agent-github-token.nix { inherit pkgs op; };
+  icepanelMcp = import ../modules/shared/icepanel-mcp.nix { inherit pkgs op; };
 in
 
 # Interim: T3 Code and Claude Code on a NixOS host, so agent sessions keep
@@ -27,6 +28,8 @@ in
     pkgs-unstable.claude-code
     pkgs-unstable._1password-cli
     agentGithubToken
+    # T3 runs it for the IcePanel project as /run/current-system/sw/bin/icepanel-mcp.
+    icepanelMcp
   ];
 
   # Git pushes to GitHub with the agent's own token (A2), not the human's.
