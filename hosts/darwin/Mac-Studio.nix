@@ -32,7 +32,7 @@ in
 # Mac Studio (M1 Max, 64 GB): serves local inference to LiteLLM on the NAS.
 #
 # Deliberately minimal. Not included here, compared with the MacBook:
-# - Casks and Mac App Store apps. Homebrew is there only for oMLX.
+# - Casks and Mac App Store apps. Homebrew is there only for oMLX and Ardia.
 # - Dock, trackpad, keyboard and Touch ID settings.
 # - The workstation profile.
 #
@@ -100,6 +100,10 @@ in
     enable = true;
     taps = builtins.attrNames config.nix-homebrew.taps;
     brews = [ "jundot/omlx/omlx" ];
+    # Agents drive it with `ardia browse` for sites that block their own fetches.
+    # It needs a desktop login: the macOS app has no headless mode, so an agent
+    # session started before login (the T3 daemon) cannot use it.
+    casks = [ "ardia" ];
     onActivation = {
       autoUpdate = false;
       upgrade = false;
