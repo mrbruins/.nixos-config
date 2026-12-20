@@ -39,7 +39,7 @@ A Nix flake managing **macOS** (nix-darwin) and **NixOS** system configuration f
 ├── modules/
 │   ├── shared/             # Cross-platform system features
 │   └── darwin/             # macOS-only config (base, casks, dock)
-├── pkgs/                   # Packages nixpkgs lacks: Node with the latest npm major
+├── pkgs/                   # Packages nixpkgs lacks: Node with the latest npm major, Ardia
 ├── overlays/               # Custom nixpkgs overlays (auto-loaded when present)
 ├── settings/               # Captured macOS settings, applied only by apply-settings
 │   ├── <host>/system.nix   # System Settings per Mac, written by capture-settings
@@ -83,7 +83,7 @@ flowchart TD
 
 `modules/darwin/base.nix` holds the settings every Mac shares (Determinate-managed Nix, primary user, state
 version, shared modules). Laptop and GUI settings stay in the MacBook profile. The Mac Studio leaves
-out casks, Mac App Store apps, dock and input settings, and has Homebrew only for oMLX. It adds key-only Remote
+out casks, Mac App Store apps, dock and input settings, and has Homebrew only for oMLX and Ardia. It adds key-only Remote
 Login, Tailscale, 1Password and oMLX for LiteLLM on the NAS, never sleeps, and restarts after a power failure. It does not touch SIP,
 Gatekeeper, FileVault or Screen Sharing. NixOS hosts do not import `modules/shared`.
 
@@ -261,6 +261,25 @@ add the host `ssh://michielbruins@nas` (or its tailnet name). Its sessions run a
 any client. A deploy installs a new Rex but leaves the running server alone, so sessions survive; switch to
 the new version when convenient with `systemctl --user restart rex`, which ends every session. Logs:
 `journalctl --user -u rex`.
+
+### Ardia for blocked sites
+
+Agents use the [Ardia](https://ardia.dev) browser to read sites that block their own fetches, such as Reddit.
+Both Macs install its cask. On the NAS, the systemd user service `ardia-headless` (`hosts/nixos/nas/ardia.nix`)
+runs it headless, with a normal Chrome user agent and a persistent profile in `~/.local/share/ardia-headless`.
+It listens only on DevTools port 9222 on loopback. T3's agent sessions get `ARDIA_PORT=9222`, so
+`ardia-cli browse open <url> --read` works there. The skill `blocked-sites` in `~/.claude/skills` and
+`~/.agents/skills` tells them when to use it. Reddit shows a challenge on the first visit; once a tab has
+waited about 12 seconds, the profile keeps the cookie. T3 picks up `ARDIA_PORT` only after
+`systemctl --user restart t3code`. Logs: `journalctl --user -u ardia-headless`.
+
+The macOS app has no headless mode, so on a Mac agents can use Ardia only while someone is logged in to the
+desktop, and after a person installs **Command Line** in Settings › Plugins and turns it on. The Studio's
+T3 starts before login, so its agents cannot use Ardia until then.
+
+`pkgs/ardia.nix` is upstream's `nix/package.nix` with the release pinned, not a flake input, so the weekly
+update leaves it alone. To update Ardia on the NAS, copy `version` and `hash` from upstream's
+`nix/stable.json`, and keep the user agent's Chrome version in step. The casks update themselves.
 
 ### Local inference (Mac Studio)
 

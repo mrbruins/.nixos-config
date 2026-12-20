@@ -11,6 +11,7 @@ in
     ../../profiles/server
     ../../profiles/remote-agent.nix
     ./nas/alerts.nix
+    ./nas/ardia.nix
     ./nas/disko.nix
     ./nas/docker.nix
     ./nas/hardware.nix

@@ -20,7 +20,7 @@ _:
   # "coder"
   # "charles"
   "t3-code@nightly"
-  "azure-cli"  # extensions are installed per user: az extension add --name <name>
+  "azure-cli" # extensions are installed per user: az extension add --name <name>
 
   # File System
   # "macfuse"
@@ -57,7 +57,7 @@ _:
   "raycast"
   "todoist-app"
   "bartender"
-  
+
   # Entertainment Tools
   "vlc"
   "plex"
@@ -69,6 +69,8 @@ _:
   "google-chrome"
   "microsoft-edge"
   "firefox@developer-edition"
+  # Agents drive it with `ardia browse` for sites that block their own fetches.
+  "ardia"
 
   # CAD tools
   "autodesk-fusion"
