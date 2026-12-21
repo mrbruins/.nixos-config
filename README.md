@@ -270,7 +270,7 @@ from its standard release. After activating a generation with Obscura, update an
 local fallback instructions that use `~/.local/bin/obscura` to call the system package:
 
 ```sh
-/run/current-system/sw/bin/obscura --obey-robots fetch --timeout 12 --dump markdown "<URL>"
+/run/current-system/sw/bin/obscura fetch --timeout 12 --dump markdown "<URL>"
 ```
 
 Use the fallback when the usual reader cannot retrieve a public page. Stop and report
