@@ -325,9 +325,13 @@ oMLX answers afterwards.
 ### Updates
 
 `.github/workflows/update-lock.yml` opens a pull request every Monday that moves each branch-tracking input to
-the newest revision that has been public for seven days. GitHub waits for a person to click *Approve workflows
-to run* on it and approve it (the `main` ruleset needs one approving review, so the agent's GitHub App cannot
-merge its own pull requests); then it merges itself once the required checks pass. Run
+the newest revision that has been public for seven days. By default click *Approve workflows
+to run* to start CI. To remove that step, install a dedicated GitHub App on this repository alone
+with contents and pull requests read/write. Set the Actions secret `LOCK_APP_PRIVATE_KEY` first,
+then the repository variable `LOCK_APP_CLIENT_ID`. Leave the multi-repository agent key off CI.
+The weekly workflow uses the installation token for both the push and PR. Clear the variable
+to return to the workflow token. Either way, GitHub still requires a review and passing checks
+before auto-merge. Run
 it by hand with `gh workflow run update-lock.yml`. Inputs pinned to a version stay put until a person moves
 them: `determinate` (together with `apps/aarch64-darwin/bootstrap`), `homebrew-brew`, `comin`, `disko` and
 `rex` (Superlogical's stable channel, not on GitHub) and `omlx-tap` (see
