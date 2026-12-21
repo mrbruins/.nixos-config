@@ -174,11 +174,11 @@
     "dynatrace-oss-tap": {
       "flake": false,
       "locked": {
-        "lastModified": 1796480725,
-        "narHash": "sha256-KTkk5wDCRhca6y0m+g/vcPeEsJ44fULH3hEKIvIGjsM=",
+        "lastModified": 1797853138,
+        "narHash": "sha256-7+52QhkNtzzipKZIG32z18H3aBMSK3oywh0jWSEeg8w=",
         "owner": "dynatrace-oss",
         "repo": "homebrew-tap",
-        "rev": "0da06e613e1d63fdca7380ae04de0b0db9f1b1d0",
+        "rev": "6b6d5fd385aa523f5e7445d6f1ea9995e1dd5a0d",
         "type": "github"
       },
       "original": {
