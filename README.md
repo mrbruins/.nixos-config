@@ -269,8 +269,8 @@ Both Macs install its cask. On the NAS, the systemd user service `ardia-headless
 runs it headless, with a normal Chrome user agent and a persistent profile in `~/.local/share/ardia-headless`.
 It listens only on DevTools port 9222 on loopback. T3's agent sessions get `ARDIA_PORT=9222`, so
 `ardia-cli browse open <url> --read` works there. The skill `blocked-sites` in `~/.claude/skills` and
-`~/.agents/skills` tells them when to use it. Reddit shows a challenge on the first visit; once a tab has
-waited about 12 seconds, the profile keeps the cookie. T3 picks up `ARDIA_PORT` only after
+`~/.agents/skills` tells them when to use it. Reddit shows a challenge on the first visit; reading the page again
+about ten seconds later gets the content, and the profile keeps the cookie. T3 picks up `ARDIA_PORT` only after
 `systemctl --user restart t3code`. Logs: `journalctl --user -u ardia-headless`.
 
 The macOS app has no headless mode, so on a Mac agents can use Ardia only while someone is logged in to the
