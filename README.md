@@ -176,8 +176,9 @@ and every Monday, with read-only `contents` permission. It never activates a mac
    builds exactly what it built before, so it is skipped. The Monday run and manual dispatch list every check.
 2. **Build** each listed closure on a matching runner: `macos-latest` (ARM64) for `aarch64-darwin`, `ubuntu-latest`
    (x86_64) for `x86_64-linux`. Skipped when nothing is listed.
-3. **Required checks** passes when evaluation passed and every build passed or none was needed, except the
-   MacBook's, which only informs. `main` accepts nothing without it.
+3. **Required checks** needs a successful evaluation and every required build. A skipped matrix
+   passes only when empty. The informational MacBook build runs separately so a shortage of Mac
+   runners for that job cannot block the rest. Studio and Linux builds remain required when changed.
 
 ### Deployment
 
