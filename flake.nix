@@ -48,6 +48,10 @@
       url = "github:tylergraydev/homebrew-cctm";
       flake = false;
     };
+    hyperbox-tap = {
+      url = "github:daedlock/homebrew-tap";
+      flake = false;
+    };
     # oMLX's repository is its own tap. Pinned to the commit whose formula
     # installs 0.8.5: its main branch carries release candidates, and from
     # 9 December 2026 a first install without full Xcode asks y/N, which an
@@ -75,6 +79,7 @@
       dynatrace-oss-tap,
       devvmhq-tap,
       cctm-tap,
+      hyperbox-tap,
       omlx-tap,
       home-manager,
       home-manager-stable,
@@ -175,6 +180,7 @@
               "dynatrace-oss/homebrew-tap" = dynatrace-oss-tap;
               "devvmhq/homebrew-tap" = devvmhq-tap;
               "tylergraydev/homebrew-cctm" = cctm-tap;
+              "daedlock/homebrew-tap" = hyperbox-tap;
             };
             extraEnv.HOMEBREW_ORIGINAL_BREW_FILE = "/opt/homebrew/bin/brew";
             mutableTaps = false;
