@@ -14,6 +14,7 @@ die() { printf '\033[0;31mError: %s\033[0m\n' "$*" >&2; exit 1; }
 
 usage() {
   cat <<'EOF'
+rig plan [full-commit]    compare a clean local checkout to the running system offline
 rig build                 build this Mac from the checkout, change nothing
 rig switch                build and activate the checkout, whatever branch it is on
 rig update                pull main, switch, update Homebrew and exempt tools, show drift
@@ -39,6 +40,36 @@ findRepo() {
   [[ -f "$REPO/flake.nix" ]] || die "no checkout at $REPO; clone the repository there or set RIG_REPO"
   if [[ -n "$(git -C "$REPO" ls-files --unmerged)" ]]; then
     die "$REPO has unresolved merge conflicts"
+  fi
+}
+
+# Inspect the committed checkout without pulling, building or switching.
+# Pin evaluation to the commit even if the checkout moves while Nix runs.
+plan() {
+  [[ $# -le 1 ]] || die "usage: rig plan [expected-full-commit]"
+  findRepo
+  local sha target running branch
+  sha="$(git -C "$REPO" rev-parse --verify HEAD)"
+  [[ $# == 0 || "$1" == "$sha" ]] || die "expected $1 but checkout is at $sha"
+  branch="$(git -C "$REPO" branch --show-current)"
+  if [[ "$HOST" == Mac-Studio && "$branch" != main ]]; then
+    die "Mac-Studio needs the main checkout; check RIG_REPO"
+  fi
+  [[ -z "$(git -C "$REPO" status --porcelain)" ]] || die "expected a clean checkout"
+  target="$(nix eval --offline --no-update-lock-file --no-write-lock-file --raw \
+    "git+file://$REPO?rev=$sha#darwinConfigurations.$HOST.system.outPath")"
+  [[ "$target" == /nix/store/* ]] || die "could not resolve target system"
+  running="$(readlink -f /run/current-system)"
+  [[ -d "$running" ]] || die "could not resolve running system"
+  [[ "$(git -C "$REPO" rev-parse HEAD)" == "$sha" ]] || die "checkout moved during evaluation"
+  printf '%s %s %s\nRunning: %s\nTarget:  %s\n' "$HOST" "${branch:-detached}" "$sha" "$running" "$target"
+  if [[ "$target" == "$running" ]]; then
+    echo "No generation change."
+  elif [[ -d "$target" ]]; then
+    echo "Generation differs. Target already built."
+    nix store diff-closures "$running" "$target"
+  else
+    echo "Generation differs. Run rig build for a closure diff, then repeat rig plan $sha."
   fi
 }
 
@@ -248,6 +279,7 @@ try() {
 command="${1:-help}"
 [[ $# -eq 0 ]] || shift
 case "$command" in
+  plan) plan "$@" ;;
   build) build "$@" ;;
   switch) switch "$@"; shellHint ;;
   update) update ;;
