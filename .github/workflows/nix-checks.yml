@@ -36,6 +36,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       matrix: ${{ steps.changed.outputs.matrix }}
+      macbook: ${{ steps.changed.outputs.macbook }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +63,9 @@ jobs:
           esac
           matrix="$(.github/scripts/changed-checks.sh "$base")"
           echo "Building: $matrix"
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          jq -e 'type == "array"' <<<"$matrix" >/dev/null
+          jq -r '"macbook=\(any(.[]; .host == "MacBook-Pro-Michiel" and .system == "aarch64-darwin"))"' <<<"$matrix" >> "$GITHUB_OUTPUT"
+          jq -r '"matrix=\(map(select(.host != "MacBook-Pro-Michiel" or .system != "aarch64-darwin")))"' <<<"$matrix" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build ${{ matrix.host }} (${{ matrix.system }})
@@ -70,8 +73,6 @@ jobs:
     if: needs.evaluate.outputs.matrix != '[]'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
-    # The MacBook does not pull main, so its build only informs (ADR 0001).
-    continue-on-error: ${{ matrix.host == 'MacBook-Pro-Michiel' }}
     strategy:
       fail-fast: false
       matrix:
@@ -86,6 +87,22 @@ jobs:
       - name: Build system closure
         run: nix build --print-build-logs --no-link ".#checks.${{ matrix.system }}.${{ matrix.host }}"
 
+  # Separate job so even runner abandonment cannot block required builds (ADR 0001).
+  macbook:
+    name: Build MacBook-Pro-Michiel (informational)
+    needs: evaluate
+    if: needs.evaluate.outputs.macbook == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 120
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
+      - name: Build MacBook closure
+        run: nix build --print-build-logs --no-link .#checks.aarch64-darwin.MacBook-Pro-Michiel
+
   # The one check the ruleset on main requires, so hosts can come and go.
   required:
     name: Required checks
@@ -99,6 +116,12 @@ jobs:
         env:
           EVALUATE: ${{ needs.evaluate.result }}
           BUILD: ${{ needs.build.result }}
+          MATRIX: ${{ needs.evaluate.outputs.matrix }}
         run: |
           test "$EVALUATE" = success
-          test "$BUILD" = success || test "$BUILD" = skipped
+          if [[ "$MATRIX" == '[]' ]]; then
+            test "$BUILD" = skipped
+          else
+            jq -e 'type == "array" and length > 0' <<<"$MATRIX" >/dev/null
+            test "$BUILD" = success
+          fi
