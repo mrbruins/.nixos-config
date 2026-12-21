@@ -352,6 +352,7 @@ multiplier.
 ### macOS
 
 ```bash
+rig plan [full-commit]    # compare the clean checkout to the running system offline
 rig build                 # build this Mac from the checkout, change nothing
 rig switch                # build and activate the checkout, whatever branch it is on
 rig update                # pull main, switch, update Homebrew and exempt tools, show drift
@@ -364,6 +365,12 @@ rig rollback previous     # or a generation number; without one it lists them an
 rig pin                   # keep the running system as known-good (GC root, last two)
 rig settings diff         # macOS settings, see below
 ```
+
+`rig plan` reports the local commit and the running and desired store paths. It does not fetch,
+build or activate. For a rollout, verify the upstream commit separately and supply its full SHA.
+Use the intended checkout (on Studio, clean `main`). A matching system path needs no new generation.
+If the target differs, a local `rig build` makes the closure diff available on the next plan.
+Missing offline inputs mean the plan is unknown. Homebrew and first-launch state are separate.
 
 Before `rig` is installed, use `nix run .#rig -- switch`. Try a change with `rig switch` on a branch, then open
 a PR; you do not have to wait for CI (ADR 0001).
