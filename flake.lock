@@ -318,6 +318,22 @@
         "type": "github"
       }
     },
+    "hyperbox-tap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797854267,
+        "narHash": "sha256-JUJIU8OPDsRw7h2VWS9tQbvPAXyz4nj/MxpNPBpwKg8=",
+        "owner": "daedlock",
+        "repo": "homebrew-tap",
+        "rev": "6670f59acc27bda3ffb30e5d37a0533ec7288df5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "daedlock",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
     "nix": {
       "inputs": {
         "bdwgc": "bdwgc",
@@ -547,6 +563,7 @@
         "home-manager": "home-manager",
         "home-manager-stable": "home-manager-stable",
         "homebrew-brew": "homebrew-brew",
+        "hyperbox-tap": "hyperbox-tap",
         "nix-homebrew": "nix-homebrew",
         "nix-plist-manager": "nix-plist-manager",
         "nixpkgs": "nixpkgs_5",
