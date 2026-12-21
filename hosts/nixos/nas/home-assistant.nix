@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   # The TrueNAS VM, with the same PCI slots so the guest keeps its interface
@@ -77,6 +77,10 @@ in
       runAsRoot = false;
     };
   };
+
+  # Home Assistant uses QEMU. Keep the optional Cloud Hypervisor driver
+  # from pulling its insecure hypervisor into the system closure.
+  systemd.services.virtchd.path = lib.mkForce [ ];
 
   users.users.michielbruins.extraGroups = [ "libvirtd" ];
 

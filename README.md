@@ -301,7 +301,9 @@ sudo softwareupdate -i '<label>'
 sudo rm /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
 ```
 
-Then run `rig update` again, or `brew install jundot/omlx/omlx`.
+For a fresh install without custom kernels, run `brew install jundot/omlx/omlx` interactively
+after activation sets up the tap, and answer the confirmation prompt. Upgrading an existing
+oMLX install skips that prompt.
 
 Once per machine, after the change is deployed:
 
