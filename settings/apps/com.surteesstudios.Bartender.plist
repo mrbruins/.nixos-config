@@ -24,7 +24,6 @@
 		<dict>
 			<key>AlwaysHide</key>
 			<array>
-				<string>com.stablyai.orca-Item-0</string>
 				<string>us.zoom.xos-Item-0</string>
 				<string>com.anthropic.claudefordesktop-Item-0</string>
 			</array>
