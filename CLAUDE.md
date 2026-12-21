@@ -1,10 +1,10 @@
 # .nixos-config
 
-Nix flake for Michiel's machines: nix-darwin for `MacBook-Pro-Michiel` and `Mac-Studio`, and NixOS for `nas` (not deployed yet) and `agent-host` (a VM). The README covers layout, outputs, bootstrap and day-to-day commands. This file covers what the README does not: how to change the repo safely.
+Nix flake for Michiel's machines: nix-darwin for `MacBook-Pro-Michiel` and `Mac-Studio`, and NixOS for `nas` (deployed) and `agent-host` (a VM). The README covers layout, outputs, bootstrap and day-to-day commands. This file covers what the README does not: how to change the repo safely.
 
 ## Ground rules
 
-- **Build, never activate.** Agents evaluate and build. Activation (`rig switch`, `rig update`, `rig rollback`, `darwin-rebuild switch`, `nixos-rebuild switch`, `bootstrap`) is a human action. The MacBook's user may activate any branch, and the Studio's runs `rig update` from `main`; always-on NixOS machines will pull `main`, so for them a reviewed merge is the only path (docs/adr/0001-macbook-does-not-pull.md).
+- **Build, never activate.** Agents evaluate and build. Inspect comin status and timers read-only. Deployment permissions on the NAS do not authorize an agent to accept a generation, submit a switch or reboot. Activation (`rig switch`, `rig update`, `rig rollback`, `darwin-rebuild switch`, `nixos-rebuild switch`, `bootstrap`) is a human action. The MacBook's user may activate any branch, and the Studio's runs `rig update` from `main`; always-on NixOS machines will pull `main`, so for them a reviewed merge is the only path (docs/adr/0001-macbook-does-not-pull.md).
 - **Public repository.** Everything committed here is world-readable, including the Nix store paths it produces. Secrets live only in 1Password; nothing here needs one to build or activate. Public keys and hostnames are fine.
 - **Branch and PR.** Work on a branch and open a PR against `main`. CI (`.github/workflows/nix-checks.yml`) must pass. Never push to `main` directly.
 
