@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 
 let
   user = "michielbruins";
@@ -23,6 +23,9 @@ in
     ./nas/storage.nix
     ./nas/updates.nix
   ];
+
+  nixpkgs.overlays = [ (import ../../overlays/obscura.nix) ];
+  environment.systemPackages = [ pkgs.obscura ];
 
   # As on TrueNAS and in the stacks. Without it /etc/localtime is missing, and
   # Docker creates it as a directory for containers that bind-mount it.

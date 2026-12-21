@@ -263,6 +263,19 @@ any client. A deploy installs a new Rex but leaves the running server alone, so 
 the new version when convenient with `systemctl --user restart rex`, which ends every session. Logs:
 `journalctl --user -u rex`.
 
+### Obscura for public webpages
+
+The MacBook, Mac Studio and NAS install [Obscura](https://github.com/h4ckf0r0day/obscura)
+from its standard release. After activating a generation with Obscura, update any
+local fallback instructions that use `~/.local/bin/obscura` to call the system package:
+
+```sh
+/run/current-system/sw/bin/obscura fetch --timeout 12 --dump markdown "<URL>"
+```
+
+Use the fallback when the usual reader cannot retrieve a public page. Stop and report
+access denials, robots restrictions, rate limits, challenges or login requirements.
+
 ### Ardia for blocked sites
 
 Agents use the [Ardia](https://ardia.dev) browser to read sites that block their own fetches, such as Reddit.
