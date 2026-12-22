@@ -14,7 +14,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     comin = {
-      url = "github:nlewo/comin/v0.14.0";
+      url = "github:nlewo/comin/v0.15.0";
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     disko = {
@@ -33,7 +33,7 @@
       inputs.brew-src.follows = "homebrew-brew";
     };
     homebrew-brew = {
-      url = "github:Homebrew/brew/7.0.12";
+      url = "github:Homebrew/brew/7.0.21";
       flake = false;
     };
     dynatrace-oss-tap = {
@@ -52,12 +52,10 @@
       url = "github:daedlock/homebrew-tap";
       flake = false;
     };
-    # oMLX's repository is its own tap. Pinned to the commit whose formula
-    # installs 0.8.5: its main branch carries release candidates, and from
-    # 9 December 2026 a first install without full Xcode asks y/N, which an
-    # unattended activation cannot answer. Bump by hand; see the README.
+    # Pin the tap commit that installs oMLX 0.8.7. Its main branch also
+    # carries release candidates. Bump by hand.
     omlx-tap = {
-      url = "github:jundot/omlx/4acaf21817382d7956dc38de81693b6e9877ce1b";
+      url = "github:jundot/omlx/ac72c2f80a8d4d4888c8d7765382e117b39c8361";
       flake = false;
     };
     # Captures and applies macOS settings for the *-settings apps only; never

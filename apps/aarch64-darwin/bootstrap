@@ -9,7 +9,7 @@ set -euo pipefail
 REPO="mrbruins/.nixos-config"
 REF="${REF:-main}"
 # Same release as the `determinate` flake input.
-INSTALLER="https://install.determinate.systems/nix/tag/v3.24.2"
+INSTALLER="https://install.determinate.systems/nix/tag/v3.25.0"
 USER_NAME="michielbruins"
 
 step() { printf '\n\033[1;33m==> %s\033[0m\n' "$1"; }
