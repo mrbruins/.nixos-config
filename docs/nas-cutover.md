@@ -141,6 +141,8 @@ zpool status && zfs list -o name,mountpoint,mounted -r -d 2 Lewis Max
 systemctl --failed
 sudo chown michielbruins:michielbruins /mnt/Lewis/photos /mnt/Lewis/videos
 sudo smbpasswd -a michielbruins
+sudo install -d -o michielbruins -g michielbruins -m 0770 /mnt/Lewis/backups/homeassistant
+sudo smbpasswd -a ha-backup       # 1Password: "NAS - SMB ha-backup"
 sudo tailscale up --qr
 sudo install -d -m 0700 /etc/nas && sudo install -m 0600 /dev/stdin /etc/nas/mail   # paste, Enter, Ctrl-D
 echo "test" | sudo nas-alert        # a mail has to arrive

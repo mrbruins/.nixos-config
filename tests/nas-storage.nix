@@ -89,5 +89,24 @@ pkgs.testers.runNixOSTest {
     with subtest("Samba serves the shares"):
         machine.wait_for_unit("samba-smbd.service")
         machine.succeed("testparm -s 2>/dev/null | grep -F '[photos]'")
+
+    with subtest("Home Assistant's account reaches its own share and nothing else"):
+        machine.succeed(
+            "install -d -o michielbruins -g michielbruins -m 0770 /mnt/Lewis/backups/homeassistant",
+            "echo test-password > /tmp/pw",
+            "cat /tmp/pw /tmp/pw | smbpasswd -s -a ha-backup",
+            "cat /tmp/pw /tmp/pw | smbpasswd -s -a michielbruins",
+            "getent passwd ha-backup | grep '/nologin$'",
+        )
+
+        def smb(account, share, command):
+            return f"PASSWD_FILE=/tmp/pw smbclient //localhost/{share} -U {account} -c '{command}' 2>&1"
+
+        machine.succeed(smb("ha-backup", "ha-backup", "put /etc/hostname probe"))
+        machine.succeed("stat -c %U:%G /mnt/Lewis/backups/homeassistant/probe | grep -x michielbruins:michielbruins")
+        for share in ["Media", "backups", "photos", "videos"]:
+            machine.succeed(smb("michielbruins", share, "ls"))
+            output = machine.fail(smb("ha-backup", share, "ls"))
+            assert "NT_STATUS_ACCESS_DENIED" in output, output
   '';
 }
