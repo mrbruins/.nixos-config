@@ -284,6 +284,9 @@
           "nas-storage" = import ./tests/nas-storage.nix {
             pkgs = nixpkgs-stable.legacyPackages.x86_64-linux;
           };
+          "triage-agent" = import ./tests/triage-agent.nix {
+            pkgs = nixpkgs-stable.legacyPackages.x86_64-linux;
+          };
           "linux-cli" = self.homeConfigurations."${user}@x86_64-linux".activationPackage;
         };
       };
