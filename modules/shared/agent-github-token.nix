@@ -23,7 +23,8 @@ pkgs.writeShellApplication {
     fi
     OP_SERVICE_ACCOUNT_TOKEN=$(cat "$token_file")
     export OP_SERVICE_ACCOUNT_TOKEN
-    item="op://Agent - interim/GitHub App - agent-interim"
+    # Another account can hold the App's key in a vault of its own.
+    item="''${AGENT_GITHUB_APP_ITEM:-op://Agent - interim/GitHub App - agent-interim}"
     app_id=$(${op} read "$item/username")
     key=$(${op} read "$item/credential")
 

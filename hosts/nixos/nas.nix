@@ -21,6 +21,7 @@ in
     ./nas/samba.nix
     ./nas/snapshots.nix
     ./nas/storage.nix
+    ./nas/triage-agent.nix
     ./nas/updates.nix
   ];
 

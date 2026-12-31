@@ -98,6 +98,7 @@ Gatekeeper, FileVault or Screen Sharing. NixOS hosts do not import `modules/shar
 | `checks.x86_64-linux.{nas,agent-host,linux-cli}` | NixOS system closures and the CLI profile on Linux |
 | `checks.x86_64-linux.nas-alerts` | VM test: an alert becomes a mail |
 | `checks.x86_64-linux.nas-storage` | VM test: TrueNAS-style pools, Docker and Samba after a boot |
+| `checks.x86_64-linux.triage-agent` | VM test: the alert triage account can only restart listed containers |
 | `homeConfigurations."michielbruins@{x86_64,aarch64}-linux"` | The CLI profile on a Linux machine this repository does not manage |
 | `apps`, `devShells`, `formatter` | Imperative scripts (including the [settings apps](#macos-settings)), dev shell, `nixfmt` |
 
@@ -242,6 +243,28 @@ private key in that vault. Git uses it for `https://github.com`: on the NAS for 
 (`/etc/gitconfig`), on the Mac Studio only inside T3's agent sessions. For gh: `GH_TOKEN=$(agent-github-token) gh pr create ...`.
 On the NAS the agent may run, without a password, exactly: `sudo comin confirmation accept`, `sudo comin suspend`,
 `sudo comin resume`, `sudo comin fetch` and `sudo systemctl start nas-alert-monthly.service`.
+
+### Alert triage account
+
+On the NAS, the account `triage` (`hosts/nixos/nas/triage-agent.nix`) runs a second T3 server, whose agents
+investigate SigNoz alerts unattended (`triage-alert` skill in `mrbruins/stacks`). They read text written by
+outsiders, so the account is not in `docker` or `wheel` and its services can't see `/mnt` or the human's home. Its
+only privilege is `sudo homelab-ctl`: container state and logs, read-only ClickHouse queries, and one restart per
+listed container per six hours. The list is `/etc/nas/homelab-ctl-restartable`, root-owned and placed by hand from
+`signoz/alerts/restartable.txt` in `mrbruins/stacks`; without it, every restart is refused.
+
+Set it up once, after the deploy, as root: `machinectl shell triage@`, then
+
+```bash
+mkdir -p ~/.t3 && printf 'T3CODE_PORT=3774\nAGENT_GITHUB_APP_ITEM=op://Agent - triage/GitHub App\n' > ~/.t3/service.env
+install -d -m 700 ~/.config/op
+(umask 077; cat > ~/.config/op/service-account-token)   # token that reads only the vault "Agent - triage", then Ctrl-D
+claude                        # sign in to Claude
+npx t3@latest up --headless   # install and link the T3 server
+```
+
+Never give this account the `agent-interim` token: its vault also holds a LiteLLM key that can run commands in any
+container through Dockhand.
 
 ### Codex
 
