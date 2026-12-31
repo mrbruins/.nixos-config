@@ -9,7 +9,7 @@ let
       <name>haos</name>
       <uuid>ab18fd5f-585c-4010-a85c-b8f68829a51b</uuid>
       <title>Home Assistant OS</title>
-      <memory unit='MiB'>2048</memory>
+      <memory unit='MiB'>4096</memory>
       <vcpu placement='static'>2</vcpu>
       <os firmware='efi'>
         <type arch='x86_64' machine='pc-i440fx-10.0'>hvm</type>
@@ -101,6 +101,9 @@ in
       Type = "oneshot";
       RemainAfterExit = true;
     };
+    # Never restarts a running VM: a changed definition applies only after a full
+    # shutdown and start (`virsh shutdown haos`, then `virsh start haos`), not
+    # after a reboot inside the guest.
     script = ''
       virsh define ${domain}
       if [[ "$(virsh domstate haos)" != running ]]; then
