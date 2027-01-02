@@ -57,8 +57,30 @@ in
     }
   ];
 
-  # T3's Linux release is a generic dynamically linked binary.
-  programs.nix-ld.enable = true;
+  # T3's Linux release is a generic dynamically linked binary, and so is the
+  # Chrome it downloads for its browser tabs (~/.t3/tools/chrome-headless-shell),
+  # which needs these libraries on top of nix-ld's defaults.
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      alsa-lib
+      at-spi2-core # also libatk and libatk-bridge
+      dbus
+      expat
+      glib
+      libgbm
+      libx11
+      libxcb
+      libxcomposite
+      libxdamage
+      libxext
+      libxfixes
+      libxkbcommon
+      libxrandr
+      nspr
+      nss
+    ];
+  };
 
   # The T3 service is a systemd user unit; lingering starts it at boot.
   users.users.${user}.linger = true;
